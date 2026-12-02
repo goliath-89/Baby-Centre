@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.18.3 · 2 December 2026
+
+- **Exact values on every chart.** Hover with a mouse, or press and hold or slide a finger along any chart, and a small box shows the exact value for that day, night or week. It works on Insights cards and detail pages, bedtime, the sleep pattern, the feeding charts and growth measurements, like the Last 24 hours bar on Home. Each value says what it covers ("Night of Thu, Nov 26", "Week of 2 – 8 Nov (a day on average)", "Today so far") and the aim or guide where there is one. A slide never opens the card; a tap still does.
+- **Values under small charts.** Charts with a week of bars show each day's value in a row under the day labels. Busier charts have a line under them that shows the value you're pointing at.
+- **Fits every phone.** On narrow screens and with wider fonts such as iPhone's, the Last feed tile's label, side and › no longer spill past the edge, and detail-page headings wrap neatly. Checked on every screen at four phone widths.
+
 ## 1.18.2 · 2 December 2026
 
 **Cry check, Milestones and More in the indigo design.** Nothing about your data or sharing changed.

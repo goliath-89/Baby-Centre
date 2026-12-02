@@ -86,6 +86,26 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.click('[data-action="sub:growth"]'); eq(await text('#top h1'), 'Growth'); await page.click('[data-action="sub:"]'); eq(await text('#top h1'), 'More', 'growth goes back to More');
     await page.click('[data-action="search-open"]'); eq(await page.locator('#f-search').count(), 1); await page.click('[data-action="sheet-close"]'); await noOverflow('more'); await shot('08a-more-refresh'); await page.click('[data-action="nav:home"]');
   });
+  await step('charts: a floating tooltip with the exact value (hover, or press and slide); a slide does not open the card; values under small charts', async () => {
+    await page.click('[data-action="nav:trends"]'); const svg = page.locator('#icard-sleep svg.chart'); await svg.evaluate(e => e.scrollIntoView({ block: 'center' })); const bx = await svg.boundingBox();
+    await page.mouse.move(bx.x + bx.width * 0.8, bx.y + bx.height * 0.6); ok(/^Night of \w{3}, .+: \d+h \d+m/.test(await text('#ctip')), await text('#ctip'));
+    await page.mouse.move(bx.x + bx.width * 0.1, bx.y + bx.height * 0.6); ok(/\(period before\)/.test(await text('#ctip')), 'the week before is labelled: ' + await text('#ctip'));
+    ok(/Slide along the chart/.test(await text('#icard-sleep .tipread')) || /Night of/.test(await text('#icard-sleep .tipread')), 'readout under a busy chart');
+    const tb = await page.locator('#icard-tummy svg.chart').boundingBox(); await page.mouse.move(tb.x + tb.width * 0.5, tb.y + tb.height * 0.5); ok(/aim 15–30 min/.test(await text('#ctip')), 'aim in the tooltip: ' + await text('#ctip'));
+    eq(await page.locator('#icard-tummy text.bv').count(), 7, 'a value under each day'); await page.mouse.move(1, 1);
+    const y = bx.y + bx.height / 2, touch = (type, x) => page.evaluate(([type, x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 11, clientX: x, clientY: y, bubbles: true })), [type, x, y]);
+    await touch('pointerdown', bx.x + 30); await touch('pointermove', bx.x + 120); await touch('pointermove', bx.x + 250); ok(/^Night of/.test(await text('#ctip')), 'slide shows the tooltip'); await touch('pointerup', bx.x + 250);
+    await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), [bx.x + 250, y]); eq(await text('#top h1'), 'Insights', 'a slide does not open the card');
+    await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), [bx.x + 250, y]); eq(await text('#top h1'), 'Night sleep', 'a tap does');
+    ok(await page.locator('#view svg.chart .tipz').count() > 20, 'every chart on the page has tooltips'); await page.click('[data-action="idet:"]'); await page.click('[data-action="nav:home"]');
+  });
+  await step('fits narrow phones: no text or chevron outside its tile or card at 320 px', async () => {
+    await page.setViewportSize({ width: 320, height: 760 });
+    for (const v of ['home', 'trends', 'cry', 'milestones', 'more']) { await page.click('[data-action="nav:' + v + '"]'); await noOverflow(v + ' at 320');
+      const bad = await page.evaluate(() => { const out = []; document.querySelectorAll('.stat,.card,.hub').forEach(c => { const cr = c.getBoundingClientRect(); c.querySelectorAll('.go,.pill,.ichip,b,span').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && !e.closest('svg') && r.right > cr.right + 0.5) out.push((c.id || c.className) + ' > ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 20)); }); }); return out; });
+      eq(bad.join(' | '), '', v + ' overflow'); }
+    await page.setViewportSize({ width: 390, height: 844 }); await page.click('[data-action="nav:home"]');
+  });
   await step('timeline shows today only; the back arrow walks through earlier days with the day, date and that day’s entries', async () => {
     ok(/^Today · \w{3}/.test(await text('#tl-when')), await text('#tl-when')); ok(await page.locator('[data-action="tl-day:-1"]').isDisabled(), 'cannot go past today');
     const today = await page.$$eval('#view .row .tm', r => r.length); ok(today > 0);
@@ -197,7 +217,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await go('growth-new'); await page.fill('#f-gwt', '50'); await go('growth-save'); ok((await text('.sheet')).includes('Weight looks wrong'), 'out of range');
     await page.fill('#f-gwt', ''); await go('growth-save'); ok((await text('.sheet')).includes('at least one'), 'empty');
     await page.fill('#f-gwt', '4100'); await page.fill('#f-ghc', '37'); await go('growth-save'); ok((await text('#snack')).includes('Measurement saved'));
-    ok(/weight percentile: \w+/.test(await text('#g-pct')), await text('#g-pct')); ok((await text('#view')).includes('4.1 kg')); eq(await page.locator('#g-chart circle').count(), 1); await shot('27-growth');
+    ok(/weight percentile: \w+/.test(await text('#g-pct')), await text('#g-pct')); ok((await text('#view')).includes('4.1 kg')); eq(await page.locator('#g-chart circle:not(.tipz)').count(), 1); eq(await page.locator('#g-chart circle.tipz').count(), 1, 'tooltip on the point'); await shot('27-growth');
     await go('growth-new'); await page.fill('#f-glen', '55'); await go('growth-save'); ok(/Length: none → 55 cm/.test(await text('#confirm-lines')), await text('#confirm-lines')); await page.click('#confirm-yes');
     eq(await page.locator('[data-action^="growth-edit:"]').count(), 1, 'same day merged'); await go('gtab:len'); ok((await text('#view')).includes('55 cm'));
     await go('gtab:sum'); ok(/Weight[\s\S]*4\.1 kg[\s\S]*Head[\s\S]*37 cm/.test(await text('#view')), await text('#view')); ok((await text('#view')).includes('girls')); ok(/^Overall: /.test(await text('#g-head')), await text('#g-head')); ok(/Weight for length \w+ percentile/.test(await text('#g-meaning')), 'weight-for-length line'); ok((await text('#g-disclaimer')).includes('not a diagnosis'));

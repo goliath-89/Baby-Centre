@@ -93,6 +93,8 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 
 **v1.18.1 (indigo Insights).** Cards follow the indigo mockup: Night sleep compares this week (colour) with the week before (grey), each with a labelled average line; Night feeds shows this period against the one before as two bars; Tummy time and Wet nappies stripe today and draw the aim band or guide line; Bedtime is one dot per night with the usual time and spread. The summary counts the cards that are better. Detail pages for Tummy time, Night sleep, Night feeds, Wet nappies and Bedtime show the last 12 weeks (earlier weeks grey, last 4 coloured) with a one-line trend, What's normal (with source and logged days), Related numbers with changes, and This week day by day (tap a day for its timeline). Crying and Patterns and bests keep their range switch.
 
+**v1.18.3.** Every chart has a floating tooltip with the exact value for the bar, night or point (hover; press and hold or slide on touch; a slide never opens the card). Small charts list values under the day labels; busy ones show the pointed value in a line under the chart.
+
 **v1.17.** Nap sweet spot learned from the baby's own naps (see `Core.sweetSpot`), used by Home and Plan ahead; Patterns and bests (30-day patterns with strict guardrails, personal records, tummy streak); crying by time of day; tapping a chart bar opens that day.
 
 ### 5.2d Bottle timer (v1.16)

@@ -2,6 +2,14 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.3] - 2026-12-02
+
+### Added
+- Chart tooltips (`#ctip`): every chart marks its bars, nights or points with `.tipz[data-tip]` (`ibars`, `ibed`, `bars`, `sleepGrid`, `growthChart`); one shared handler shows the nearest value on mouse hover, or on touch after a 280 ms hold or a sideways slide, and swallows the click that ends a slide. `tipWhen` labels a day, a night or a week. Charts with 7 or fewer bars print values in a row under the ticks; busier ones get a `.tipread` line.
+
+### Fixed
+- Tiles and card headers wrap instead of overflowing on narrow phones and wider fonts (iOS): status grid `minmax(0,1fr)`, wrapping `.stat .k` with the chevron pinned top right, inline side pill, shrinkable `.ch` headings. A new e2e step checks 320 px for overflow.
+
 ## [1.18.2] - 2026-12-02
 
 ### Changed
