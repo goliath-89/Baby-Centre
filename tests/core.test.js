@@ -290,3 +290,16 @@ test('insights v1.17: sweet spot found only for a real effect, patterns need a c
   const pt = C.patterns(P.ev, at(21, 12)); assert.equal(pt.length, 1); assert.match(pt[0].t, /after tummy time lasted <b>3\d min longer/);
   const b = C.bests(P.ev, at(20, 20)); assert.equal(Math.round(b.sleep.v / 6e4), 90); assert.equal(Math.round(b.tummy.v / 6e4), 30); assert.equal(b.streak, 20, 'every day had 15+ min of tummy time');
 });
+
+test('tummy time aim follows age, and period stats give tummy minutes per logged day', () => {
+  const a = d => { const x = C.tummyAim(d); return [x.lo, x.hi, x.label]; };
+  assert.deepStrictEqual(a(0), [5, 10, 'Newborn']); assert.deepStrictEqual(a(27), [5, 10, 'Newborn']);
+  assert.deepStrictEqual(a(28), [10, 15, '1 month']); assert.deepStrictEqual(a(70), [15, 30, '2 months']);
+  assert.deepStrictEqual(a(91), [30, 60, '3 months']); assert.deepStrictEqual(a(130), [60, 80, '4 months']); assert.deepStrictEqual(a(200), [60, null, '5–6 months']);
+  assert.strictEqual(C.tummyAim(70).at, 'at 2 months'); assert.strictEqual(C.TUMMY.length, 6);
+  // three full logged days with 10, 20 and 0 minutes of tummy time
+  const d0 = C.dayStart(NOW) - 3 * D, ev = [];
+  for (let i = 0; i < 3; i++) { const d = d0 + i * D; ev.push(feed(d + 8 * H), feed(d + 12 * H), feed(d + 16 * H)); if (i < 2) ev.push({ id: 't' + i, type: 'tummy', start: iso(d + 10 * H), end: iso(d + 10 * H + (i + 1) * 10 * M) }); }
+  const p = C.periodStats(ev, C.dayList(d0, 3), NOW);
+  assert.strictEqual(p.fullDays, 3); assert.strictEqual(Math.round(p.tummy / M), 10);
+});

@@ -2,6 +2,26 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.0] - 2026-12-02
+
+### Added
+- `Core.tummyAim(ageDays)` and `Core.TUMMY`: tummy-time aim by age (newborn 5–10, 1 month 10–15, 2 months 15–30, 3 months 30–60, 4 months 60–80, 5 months+ 60+ min a day). `periodStats` returns `tummy` (ms a day over full logged days).
+- Burp offer card (`#burp-offer`) after any milk feed ends or while a feed is paused: Start burp, Fell asleep (`burp-asleep`, starts sleep), Skip (`burp-skip`, per feed, this phone only).
+- Insights cards (`insightCards`): tummy time, night sleep, night feeds, feeds a day, wet nappies (mixed included), bedtime, growth, crying, patterns and bests. Each has a chip and a mini chart; "worth a look" cards are ordered first.
+- Insights detail pages (`ui.idet`, action `idet:<k>`, back button in the header) with a "What's normal" card. Aim-by-age table on the tummy page.
+- `bars()` options: `avg` (average line plus a dashed line at the band's lower edge), `h` (height), `nohit` (no tap-a-bar).
+- `tests/e2e-mixed.js`: one phone on this version and one on an earlier tag share a hosted log; every entry, edit and delete must cross both ways.
+- `releases/`: the exact published page of each release, for rollback.
+
+### Changed
+- Home: four tiles in a 2 × 2 grid (Last feed, Sleep, Nappy, Tummy time). A tile with a running timer gets its colour and outline (`.stat.on`). The Tummy time card became a tile; the burp tile and "Today so far" card were removed.
+- Dock: Left and Right show arrow icons.
+- Insights: the summary stays on the main page only. The section chips (`ins-go`) were replaced by the cards, and the Day timeline is minimised (`ui.dayOpen`) unless opened from Home, a chart bar or its own row. Tummy-time guidance follows `tummyAim`. The summary mentions tummy time under the aim.
+- More: tinted icons per item.
+
+### Unchanged
+- Storage and sync format (schema 2), entry types and fields, so a phone on 1.17.x and one on 1.18.0 share a log without problems.
+
 ## [1.17.1] - 2026-11-27
 
 ### Changed

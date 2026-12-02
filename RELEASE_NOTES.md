@@ -1,5 +1,31 @@
 # Release notes
 
+## 1.18.0 · 2 December 2026
+
+**A refreshed look for Home and Insights.** Your data and your partner's phone are not affected: nothing about how entries are stored has changed.
+
+- **Home: four square tiles.** Last feed, Sleep, Nappy and Tummy time. Last feed still shows the side, the next breast side and when the next feed is likely ("Next around 5:52 PM · usual gap 3h 00m").
+- **A tile lights up in its own colour** while its timer runs: Last feed while feeding, Sleep while asleep, Tummy time during a session.
+- **Burp after any feed.** When a breast or bottle feed ends (or while a feed is paused), a card asks "Time upright to burp?" with **Start burp**, **Fell asleep** (starts the sleep timer) and **Skip**. The separate burp tile is gone.
+- **Left and Right** buttons now show arrows.
+- **Tummy time aims follow your baby's age.** They are minutes a day, in total:
+
+| Age | Aim |
+|---|---|
+| Newborn (0–4 weeks) | 5–10 min |
+| 1 month | 10–15 min |
+| 2 months | 15–30 min |
+| 3 months | 30–60 min |
+| 4 months | 60–80 min |
+| 5–6 months, until crawling | 60+ min |
+
+- Guides differ (Pathways.org, Cleveland Clinic, UPMC Children's), so the app shows a range and counts the lower number as on track.
+- **The "Today so far" card is gone from Home.** Its totals are in the Timeline summary: tap Feeds for breast time and bottle amounts.
+- **Insights: one card per finding.** Each card has a short finding, a status (Worth a look, On track, Improving and so on) and a small chart with an average line and a dotted aim line. Cards that are worth a look come first.
+- **Tap a card for the detail.** Sleep, Feeding, Nappies, Tummy time, Crying, and Patterns and bests each have their own page, with everything that was on Insights before plus "What's normal at this age".
+- **Day timeline, minimised.** It sits at the end of Insights as one line until you open it. Tapping **Last 24 hours** on Home still opens it straight away.
+- **More:** larger, coloured icons.
+
 ## 1.17.1 · 27 November 2026
 
 - **No more "who are you?" question for tasks.** On the shared Claude page, a tick records the Claude account that made it. Your partner sees your first name ("Done · Daniel · 3:24 PM") and you see "You". Names come from Claude profiles each time and are never stored. In the installed app, which has no Claude account, ticks show no name unless you set one under Settings → Your name (optional).

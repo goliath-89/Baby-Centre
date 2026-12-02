@@ -32,15 +32,16 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 ### 5.1 Home
 - Header: baby name and age.
 - Live timers for a running feed or sleep, with Switch / Done / Woke up.
-- Status tiles: last feed (with last side and predicted next feed), sleep (awake or asleep time, next nap window), nappy (time since, count today).
-- Today so far: breast count and time, bottle count and total, sleep total, longest stretch.
+- Status tiles (v1.18): four square tiles in a 2 × 2 grid. Last feed (last side, next breast side, predicted next feed and usual gap), Sleep (awake or asleep time, next nap window), Nappy (time since, count today), Tummy time (today against the aim for the age, Start/Stop). A tile whose timer is running takes its colour and an outline.
+- Burp offer (v1.18): after any milk feed ends, or while a feed is paused, a full-width card asks "Time upright to burp?" with Start burp, Fell asleep (starts sleep; hidden while asleep or paused) and Skip (this feed, this phone).
+- "Today so far" was removed in v1.18; its totals are in the Timeline summary for each filter.
 - Last 24 hours ribbon: sleep blocks, feed marks, nappy and cry dots. Interactive (v1.4): hovering, or pressing and sliding a finger, shows a marker and a readout of the time, asleep/awake state and entries within 30 minutes. A slide never navigates; a plain tap opens the Day timeline on Trends. Vertical page scrolling still works when the finger starts on the bar.
 - Status tiles are buttons: each opens the Timeline filtered to its activity (v1.2).
 - Timeline (v1.7.1): one day at a time, today by default, headed with the day, date and a daily summary; ‹ / › step through days; filters apply within the day; tap an entry to edit or delete; add past entry.
-- Burp tile (v1.7.1): half width beside Last feed with Start when idle (highlighted when due); full width under Last feed while running, with Stop and Asleep.
+- Burp tile (v1.7.1, removed in v1.18 in favour of the burp offer): a running burp timer is a full-width card at the top, with Stop and Asleep.
 - Previously: entries by day. A filter (All, Feeds, Sleep, Nappies) shows one activity for the last 7 days, grouped by day with a daily total (v1.2).
 - Baby photo next to the name; an initial is shown when there is no photo (v1.2).
-- Action tray floating above the tab bar: **L**, **R**, **Bottle**, **Sleep**, **Nappy**. The side to offer next is tagged. The tray is a raised panel and each button has its own depth, so actions read as buttons and the flat bar beneath reads as navigation (v1.3).
+- Action tray floating above the tab bar: **Left** (← arrow), **Right** (→ arrow), **Bottle**, **Sleep**, **Nappy**. The side to offer next is tagged. The tray is a raised panel and each button has its own depth, so actions read as buttons and the flat bar beneath reads as navigation (v1.3).
 
 ### 5.2 Feeds
 - Breast: tap L or R to start. Tap the other side to switch. Time per side is recorded.
@@ -52,7 +53,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 ### 5.2a Burp timer (v1.5)
 - Purpose: record burping or upright time after a feed, and hand over to sleep without another tap.
 - Offered on Home while a feed is paused, and for 30 minutes after the last milk feed ends, once per feed. Not offered while the baby is asleep.
-- Outside those cases a quieter "Burp timer" row with the same play button sits in the same place, so the timer can always be started by hand (v1.5.2).
+- v1.18: offered as a card with Start burp, Fell asleep and Skip; the quieter always-present row was removed. A past burp can be added from "Add past entry".
 - Start has a play icon; while running, the strip shows a clock and a stop icon.
 - Stop saves the burp and shows the time to the next nap; it does not start sleep (v1.5.1).
 - Asleep (moon icon, beside Stop) starts the sleep timer and leaves the burp timer running (v1.6.1).
@@ -61,10 +62,11 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Stored as its own entry type with start and end; included in timeline, daily summary, Day timeline, Excel (Burps sheet), backup and sync.
 
 ### 5.2b Tummy time (v1.6)
-- Card on Home below the status tiles: Start (play icon) / Stop (stop icon), live timer while running.
-- Shows today's total (seconds for short sessions, e.g. "3m 05s"), sessions today, last session, personal record (longest completed session ever, with date) and a bar towards 30 minutes a day.
+- Tile on Home (v1.18, was a card): Start (play icon) / Stop (stop icon), live timer and colour while running.
+- Shows today's total (seconds for short sessions, e.g. "3m 05s") and a bar towards the aim for the baby's age, with a mark at its lower number. The record is announced on Stop and listed under Patterns and bests.
+- Aim by age (v1.18, `Core.tummyAim`), minutes a day: newborn 5–10, 1 month 10–15, 2 months 15–30, 3 months 30–60, 4 months 60–80, 5 months until crawling 60+. Sources differ (Pathways.org, Cleveland Clinic, UPMC Children's); the lower number counts as on track.
 - A session that beats the previous record is announced in the confirmation ("new record!").
-- Guidance shown: short, frequent sessions while awake and supervised, building to 15–30 minutes a day by about 7 weeks (AAP).
+- Guidance shown: short, frequent sessions while awake and supervised, building up with age (see the table).
 - Timeline filter "Tummy" with per-day total, count and longest; Trends chart with the 15–30 minute band; Day timeline lane; Excel sheet "Tummy time"; sync and backup.
 
 ### 5.2c Overlapping timers (v1.6.1)
@@ -86,6 +88,8 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Feeding: feeds a day, night feeds (11 PM–6 AM), average breastfeed, left/right share, bottle a day, cluster-feeding days and usual start; growth-spurt note when feeds rise by 1+ a day near 2, 3 and 6 weeks, 3 and 6 months.
 - Nappies: wet and dirty a day, longest gap between dirty nappies, a note under 6 wet a day after day 6.
 - Growth and activity (growth headline, tummy time), Crying (checks and the most common confirmed reasons).
+
+**v1.18 refresh.** The main page has the range switch, the "in brief" summary, then one card per finding: Tummy time, Night sleep, Night feeds, Feeds a day, Wet nappies (mixed included), Bedtime, Growth, Crying, Patterns and bests. Each card has a status chip (Worth a look, On track, Improving, Steady and so on) and, where useful, a small chart with an average line and a dashed aim line; cards that are worth a look come first. Tapping a card opens its detail page (Sleep, Feeding, Nappies, Tummy time, Crying, Patterns and bests) with the full tiles and charts, and a "What's normal at N weeks" card. Plan ahead follows the cards. The Day timeline is the last item, minimised to one line until opened; Home's Last 24 hours bar, a chart bar or its own row opens it.
 
 **v1.17.** Nap sweet spot learned from the baby's own naps (see `Core.sweetSpot`), used by Home and Plan ahead; Patterns and bests (30-day patterns with strict guardrails, personal records, tummy streak); crying by time of day; tapping a chart bar opens that day.
 

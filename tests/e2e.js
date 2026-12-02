@@ -40,17 +40,36 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     ok((await text('.banner')).includes('sample data')); ok(await rows() > 5); eq(await text('#top h1'), 'Sample baby');
     eq(await page.evaluate(() => localStorage.getItem('babycentre.v1')), null, 'sample data is not saved'); await noOverflow('home'); await shot('01-home-sample');
   });
-  await step('insights: week, month and since birth; a written summary; changes against the earlier period; section chips; night and day sleep, bedtime, night feeds, nappies', async () => {
+  await step('refreshed Home: four square tiles, arrows on Left and Right, Last 24 hours kept, no Today so far card; More icons', async () => {
+    await act('nav:home'); eq(await page.locator('.status > .stat').count(), 4); eq(await page.locator('.status > .stat.feed, .status > .stat.sleep, .status > .stat.diaper, .status > #tummy').count(), 4);
+    ok(await page.evaluate(() => { const r = [...document.querySelectorAll('.status > .stat')].map(e => e.getBoundingClientRect()); return Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[0].top - r[1].top) < 2 && Math.abs(r[2].top - r[3].top) < 2 && r[2].top > r[0].top; }), 'two by two');
+    ok((await page.locator('[data-action="breast:L"] svg path').getAttribute('d')).startsWith('M19 12H6'), 'left arrow'); ok((await page.locator('[data-action="breast:R"] svg path').getAttribute('d')).startsWith('M5 12h13'), 'right arrow');
+    ok(/Next breast side/.test(await text('.stat.feed')) && /Next (around|feed is due)/.test(await text('.stat.feed')) && /(usual|typical) gap/.test(await text('.stat.feed')), await text('.stat.feed'));
+    eq(await page.locator('#view .sec', { hasText: 'Today so far' }).count(), 0); eq(await page.locator('#rib').count(), 1); ok((await text('#rib-read')).includes('Slide a finger'));
+    await page.click('[data-action="nav:more"]'); eq(await page.locator('#view .hub .dot.h-task, #view .hub .dot.h-dev, #view .hub .dot.h-vax, #view .hub .dot.h-cog').count(), 4, 'tinted icons'); await noOverflow('more'); await act('nav:home');
+  });
+  await step('insights: week, month and since birth; a written summary; cards with a finding, chip and chart, worth-a-look first; detail pages; day timeline minimised', async () => {
     await act('nav:trends'); ok((await text('#ins-summary')).startsWith('This week in brief'), await text('#ins-summary')); ok(await page.locator('#ins-summary li').count() >= 1);
-    ok(/Night sleep[\s\S]*7 PM – 7 AM/i.test(await text('#ins-sleep')) && /Bedtime/i.test(await text('#ins-sleep')), 'sleep tiles'); ok(/Night feeds/i.test(await text('#ins-feed')) && /Left \/ right/i.test(await text('#ins-feed')) && /Cluster feeding/i.test(await text('#ins-feed')));
-    ok(/Wet \/ day/i.test(await text('#ins-nappy'))); ok(await page.locator('#ins-sleep .dl').count() >= 2, 'changes against the week before');
-    await act('ins-go:feed'); await page.waitForTimeout(900); ok(await page.evaluate(() => { const r = document.getElementById('ins-feed').getBoundingClientRect(); return r.top >= -2 && r.top < 160; }), 'chip jumps to the section'); await page.evaluate(() => scrollTo(0, 0));
+    const cards = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.id)); ok(cards.length === 9 && cards.includes('ins-growth'), 'nine cards: ' + cards);
+    const looks = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.classList.contains('look'))); ok(looks.indexOf(false) < 0 || looks.slice(looks.indexOf(false)).every(x => !x), 'worth a look comes first: ' + looks);
+    ok(/Tummy time[\s\S]*min aim at 2 months/.test(await text('#icard-tummy')), await text('#icard-tummy')); ok(/Includes mixed nappies/.test(await text('#icard-wet')));
+    eq(await page.locator('#view svg.chart').count(), 5, 'a chart on each of 5 cards'); eq(await page.locator('#ins-cards rect.hit').count(), 0, 'tapping a card chart opens the card, not a day');
+    eq(await page.locator('#day-min').count(), 1, 'day timeline minimised'); ok(/Last 24 hours · Sleep \d+h/.test(await text('#day-sum')), await text('#day-sum'));
+    await act('idet:sleep'); eq(await text('#top h1'), 'Sleep'); eq(await page.locator('#ins-summary').count(), 0, 'no repeated summary on a detail page');
+    ok(/Night sleep[\s\S]*7 PM – 7 AM/i.test(await text('#ins-sleep')) && /Bedtime/i.test(await text('#ins-sleep')), 'sleep tiles'); ok(await page.locator('#ins-sleep .dl').count() >= 2, 'changes against the week before');
+    ok(/What’s normal at \d+ weeks[\s\S]*14–17 hours in 24/.test(await text('#ins-normal')), await text('#ins-normal'));
+    ok(/Nap sweet spot: 1h \d+m–1h \d+m awake/.test(await text('#ins-sweet')), await text('#ins-sweet')); await noOverflow('sleep detail'); await shot('31b-insights-sleep');
+    await act('idet:'); eq(await text('#top h1'), 'Insights');
+    await act('idet:feed'); ok(/Night feeds/i.test(await text('#ins-feed')) && /Left \/ right/i.test(await text('#ins-feed')) && /Cluster feeding/i.test(await text('#ins-feed'))); await act('idet:');
+    await act('idet:nappy'); ok(/Wet \/ day/i.test(await text('#ins-nappy'))); ok(/about 6 or more wet nappies/.test(await text('#ins-normal'))); await act('idet:');
+    await act('idet:tummy'); eq(await text('#ins-aim .aim.cur b'), '2 months'); ok((await text('#ins-aim .aim.cur')).includes('15–30 min')); eq(await page.locator('#ins-aim .aim').count(), 6); ok(/tummy time \(min a day/i.test(await text('#view'))); await shot('31c-insights-tummy'); await act('idet:');
+    await act('idet:pat'); ok((await text('#ins-patterns')).includes('Patterns in the last 30 days')); ok(/Longest sleep[\s\S]*Longest nap[\s\S]*Tummy streak/i.test(await text('#ins-bests')), await text('#ins-bests')); await act('idet:');
     await act('week:1'); ok((await text('#ins-summary')).startsWith('That week in brief')); await act('week:-1');
-    await act('irange:m'); ok((await text('#ins-summary')).startsWith('Last 30 days in brief')); eq(await page.locator('#view svg.chart').count(), 8);
+    await act('irange:m'); ok((await text('#ins-summary')).startsWith('Last 30 days in brief')); eq(await page.locator('#view svg.chart').count(), 5);
     await act('irange:b'); ok(/^Since birth/i.test(await text('#ins-label')), await text('#ins-label')); ok(/compared with the first week you logged/.test(await text('#ins-summary')), await text('#ins-summary'));
-    await act('irange:w'); ok(/Nap sweet spot: 1h \d+m–1h \d+m awake/.test(await text('#ins-sweet')), await text('#ins-sweet')); ok((await text('#view')).includes('Learned from Sample baby’s own naps'), 'Plan ahead uses the sweet spot');
-    ok((await text('#ins-patterns')).includes('Patterns in the last 30 days')); ok(/Longest sleep[\s\S]*Longest nap[\s\S]*Tummy streak/i.test(await text('#ins-bests')), await text('#ins-bests'));
-    await page.locator('#ins-feed svg rect.hit').nth(1).click(); ok(!/Last 24 hours/.test(await text('#day-label')), 'tapping a bar opens that day: ' + await text('#day-label'));
+    await act('irange:w'); ok((await text('#view')).includes('Learned from Sample baby’s own naps'), 'Plan ahead uses the sweet spot');
+    await act('idet:feed'); await page.locator('#ins-feed svg rect.hit').nth(1).click(); eq(await text('#top h1'), 'Insights', 'back on Insights'); ok(!/Last 24 hours/.test(await text('#day-label')), 'tapping a bar opens that day: ' + await text('#day-label'));
+    await act('day-toggle'); eq(await page.locator('#day-min').count(), 1, 'Hide folds it again');
     await act('irange:b'); await noOverflow('insights since birth'); await shot('31-insights'); await act('irange:w'); await act('nav:home'); { const st = await text('#view .stat.sleep'); ok(/Asleep/i.test(st) || /sweet spot/i.test(st), 'Home names the sweet spot: ' + st); }
   });
   await step('timeline shows today only; the back arrow walks through earlier days with the day, date and that day’s entries', async () => {
@@ -63,7 +82,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('every tab renders without sideways scroll', async () => {
     for (const v of ['trends', 'cry', 'milestones', 'more', 'home']) { await act('nav:' + v); await noOverflow(v); if (v !== 'home') await shot('02-' + v + '-sample'); }
-    await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 8); await act('week:1'); eq(await page.locator('#view svg.chart').count(), 7, 'an earlier week has no today timeline'); await act('week:-1'); await act('nav:home');
+    await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 5); await act('week:1'); eq(await page.locator('#view svg.chart').count(), 5, 'an earlier week has its own cards'); await act('week:-1'); await act('nav:home');
   });
   await step('About shows the version, build date and time, and opens the release notes', async () => {
     await act('nav:more'); const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
@@ -313,8 +332,8 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.focus('#rib'); await page.keyboard.press('Enter'); eq(await text('#top h1'), 'Insights'); await act('nav:home');
   });
   await step('trends reflect the log', async () => {
-    await act('nav:trends'); const t = await text('#view'); ok(t.includes('Next feed') && t.includes('Next sleep')); eq(await page.locator('#view svg.chart').count(), 8);
-    ok(await page.locator('#view svg.chart rect[fill="var(--sleep)"]').count() >= 2, 'sleep blocks drawn'); await shot('04-trends-own');
+    await act('nav:trends'); const t = await text('#view'); ok(t.includes('Next feed') && t.includes('Next sleep')); eq(await page.locator('#view svg.chart').count(), 5);
+    await act('idet:sleep'); ok(await page.locator('#view svg.chart rect[fill="var(--sleep)"]').count() >= 2, 'sleep blocks drawn'); await shot('04-trends-own');
   });
   await step('milestones tick, count and persist', async () => {
     await act('nav:milestones'); eq(await text('#ms-count'), '0 of 12'); await act('ms:m0a'); await act('ms:c0c'); eq(await text('#ms-count'), '2 of 12');
@@ -336,7 +355,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await shot('07b-cry-reasons'); await act('cry-history'); ok(await page.evaluate(() => { const r = document.querySelector('#cry-hist').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 100; }), 'All checks brings the history into view');
     ok((await text('#cry-hist')).includes('was wanted mum')); await page.locator('#cry-hist .row').first().click(); await act(`cry-actual:${e.id}:gas`);
     await act('nav:cry'); eq(await page.locator('#cry-top').count(), 0, 'tapping Cry on a record goes back to recording'); eq(await page.locator('[data-action="cry-record"]').count() >= 1, true); eq(await page.locator('#view .row').count(), 1);
-    await act('nav:trends'); eq(await page.locator('#ins-tod > div').count(), 4, 'cry checks by time of day'); ok(/1 cry check[\s\S]*Most often: wind or tummy \(1\)/i.test(await text('#ins-cry')), await text('#ins-cry')); await act('nav:cry');
+    await act('nav:trends'); await act('idet:cry'); eq(await page.locator('#ins-tod > div').count(), 4, 'cry checks by time of day'); ok(/1 cry check[\s\S]*Most often: wind or tummy \(1\)/i.test(await text('#ins-cry')), await text('#ins-cry')); await act('nav:cry');
   });
   await step('cry check: cancel mid-recording saves nothing', async () => {
     await act('cry-record'); await page.waitForSelector('#rec-count'); await page.waitForTimeout(600); await act('cry-cancel');
@@ -372,24 +391,31 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     eq(await text('#top h1'), 'Mia <b>'); eq((await stored()).events.length, 10); eq(Object.keys((await stored()).milestones).length, 1);
     const f = path.join(TMP, 'b.json'); fs.writeFileSync(f, backup); await act('nav:more'); await act('import-open'); await page.setInputFiles('#import-file', f); await page.waitForSelector('#confirm-yes'); ok((await text('#confirm-lines')).includes('replaced by the backup')); await page.click('#confirm-yes'); await page.waitForFunction(() => !document.querySelector('.sheet')); eq((await stored()).events.length, 10);
   });
-  await step('burp timer: offered after a feed, play to start, stop saves it and starts sleep; undo reverses both', async () => {
+  await step('burp: offered after a feed (Start burp, Fell asleep, Skip); stop saves it; no burp tile', async () => {
     await act('nav:home'); await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('babycentre.v1')); d.data.events.forEach(e => { if (e.type === 'feed') { e.start = e.end = new Date(Date.parse(e.start) - 2 * 36e5).toISOString(); } }); localStorage.setItem('babycentre.v1', JSON.stringify(d)); }); await page.reload();
-    eq(await page.locator('#burp-offer').count(), 0, 'not highlighted when the last feed was hours ago'); eq(await page.locator('#burp-quiet [data-action="burp-start"] svg').count(), 1, 'but always startable from the quiet row');
+    eq(await page.locator('#burp-offer').count(), 0, 'not offered when the last feed was hours ago'); eq(await page.locator('.stat.burp, #burp-quiet').count(), 0, 'no burp tile'); eq(await page.locator('.status > .stat').count(), 4, 'four tiles');
     const n0 = (await stored()).events.length;
-    await act('bottle-open'); await act('save-bottle'); await page.waitForSelector('#burp-offer'); eq(await page.locator('#burp-quiet').count(), 0, 'one burp entry at a time');
-    ok(await page.evaluate(() => { const b = document.querySelector('#burp-offer').getBoundingClientRect(), f = document.querySelector('.stat.feed').getBoundingClientRect(), n = document.querySelector('.stat.diaper').getBoundingClientRect(); return Math.abs(b.top - f.top) < 2 && Math.abs(b.width - n.width) < 2 && Math.abs(b.height - f.height) < 2; }), 'idle: half width, same row and height as Last feed'); ok((await text('#burp-offer')).includes('Feed finished')); ok(await page.locator('[data-action="burp-start"] svg').count() === 1, 'play icon');
+    await act('bottle-open'); await act('save-bottle'); await page.waitForSelector('#burp-offer');
+    ok(await page.evaluate(() => { const b = document.querySelector('#burp-offer').getBoundingClientRect(), f = document.querySelector('.stat.feed').getBoundingClientRect(); return b.bottom <= f.top && b.width > f.width * 1.8; }), 'full width, above the tiles');
+    ok(/Time upright to burp\?[\s\S]*Bottle finished just now · 1\d0 ml/.test(await text('#burp-offer')), await text('#burp-offer')); eq(await page.locator('#burp-offer [data-action="burp-start"] svg').count(), 1, 'play icon');
+    eq(await page.locator('#burp-offer [data-action="burp-asleep"]').count(), 1); eq(await page.locator('#burp-offer [data-action="burp-skip"]').count(), 1);
     await shot('12-burp-offer'); await act('burp-start'); eq(await page.locator('#burp-offer').count(), 0); ok((await text('#burp-run')).includes('BURPING') || (await text('#burp-run')).includes('Burping'));
-    ok(await page.evaluate(() => { const r = document.querySelector('#burp-run').getBoundingClientRect(), s = document.querySelector('.stat.feed').getBoundingClientRect(); return Math.abs(r.width - s.width) < 2 && r.bottom <= s.top && !document.querySelector('.status #burp-run'); }), 'running: full width, at the top above the tiles'); ok(await page.locator('[data-action="burp-stop"] svg rect').count() === 1, 'stop icon');
+    ok(await page.evaluate(() => { const r = document.querySelector('#burp-run').getBoundingClientRect(), s = document.querySelector('.stat.feed').getBoundingClientRect(); return r.bottom <= s.top && !document.querySelector('.status #burp-run'); }), 'running: at the top above the tiles'); ok(await page.locator('[data-action="burp-stop"] svg rect').count() === 1, 'stop icon');
     await page.waitForTimeout(2200); ok(/0:0[1-9]/.test(await text('#burp-run .t')), 'timer runs'); await shot('13-burping'); await noOverflow('burp banner');
     eq(await page.locator('#burp-run [data-action="burp-stop"] svg rect').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"] svg').count(), 1, 'sleep icon button beside Stop');
     await act('burp-stop'); ok(/Burp saved · .*(next nap in about|nap window is open|nap is due)/.test(await text('#snack')), await text('#snack')); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 0, 'Stop does not start sleep');
     let ev = (await stored()).events; eq(ev.length, n0 + 2); const bp = ev.find(e => e.type === 'burp'); ok(bp.end && new Date(bp.end) - new Date(bp.start) >= 2000);
-    ok((await text('#view')).includes('Upright'), 'burp shows in the timeline'); ok(/upright/.test(await page.locator('#view .sec', { hasText: 'Today so far' }).innerText()), 'today summary'); ok(/Next nap in|Nap window open|Past the usual/.test(await text('.stat.sleep')), await text('.stat.sleep'));
-    eq(await page.locator('#burp-offer').count(), 0, 'not highlighted twice for the same feed');
-    // manual start any time: after the feed was already burped, and while the sleep timer is running
-    await page.click('#burp-quiet [data-action="burp-start"]'); eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('#burp-quiet').count(), 0); await act('burp-stop'); await page.locator('#view .row', { hasText: 'Burp' }).first().click(); await act('delete');
-    await act('sleep-toggle'); await act('breast:L'); await page.waitForTimeout(1100); await act('feed-stop'); eq(await page.locator('#burp-offer').count(), 1, 'offered after a feed even while asleep'); await page.click('#burp-offer [data-action="burp-start"]');
-    eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"]').count(), 0, 'no Asleep button when sleep is already running'); await shot('15-burp-quiet');
+    ok((await text('#view')).includes('Upright'), 'burp shows in the timeline'); ok(/Next nap in|Nap window open|Past the usual|Sweet spot/.test(await text('.stat.sleep')), await text('.stat.sleep'));
+    eq(await page.locator('#burp-offer').count(), 0, 'not offered twice for the same feed');
+    // Skip hides it for that feed only
+    await act('breast:L'); await page.waitForTimeout(1100); await act('feed-stop'); ok(/Breastfeed finished just now · L 0m · R 0m/.test(await text('#burp-offer')), await text('#burp-offer'));
+    await act('burp-skip'); eq(await page.locator('#burp-offer').count(), 0, 'skipped'); eq((await stored()).events.length, n0 + 3, 'skip saves nothing');
+    // Fell asleep: goes straight to sleep without a burp
+    await act('bottle-open'); await act('save-bottle'); await act('burp-asleep'); eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('#burp-offer').count(), 0); eq(await page.locator('.stat.sleep.on').count(), 1, 'sleep tile lights up');
+    eq((await stored()).events.filter(e => e.type === 'burp').length, 1, 'no burp saved'); await act('undo'); eq(await page.locator('.live.sleep').count(), 0, 'undo'); eq(await page.locator('#burp-offer').count(), 0, 'still dismissed for that feed');
+    // offered after a feed even while asleep, without Fell asleep
+    await act('sleep-toggle'); await act('breast:L'); eq(await page.locator('.stat.feed.on').count(), 1, 'feed tile lights up'); await page.waitForTimeout(1100); await act('feed-stop'); eq(await page.locator('#burp-offer').count(), 1, 'offered after a feed even while asleep'); eq(await page.locator('#burp-offer [data-action="burp-asleep"]').count(), 0, 'no Fell asleep while asleep'); await page.click('#burp-offer [data-action="burp-start"]');
+    eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"]').count(), 0, 'no Asleep button when sleep is already running'); await shot('15-burp-asleep');
     await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 1, 'running sleep untouched');
     for (const name of ['Burp', 'Breast']) { await page.locator('#view .row', { hasText: name }).first().click(); await act('delete'); } await act('sleep-toggle'); await page.locator('#view .row', { hasText: 'Sleep' }).first().click(); await act('delete');
     // Asleep button: starts the sleep timer and leaves the burp timer running; one undo reverses it
@@ -399,19 +425,18 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 1, 'stopping the burp leaves sleep running'); await act('sleep-toggle');
   });
   await step('burp timer during a paused feed: resuming the feed ends the burp and does not start sleep', async () => {
-    await act('breast:L'); eq(await page.locator('#burp-offer').count(), 0); await act('feed-pause'); ok((await text('#burp-offer')).includes('Feed is paused'));
+    await act('breast:L'); eq(await page.locator('#burp-offer').count(), 0); await act('feed-pause'); ok((await text('#burp-offer')).includes('Feed paused')); eq(await page.locator('#burp-offer [data-action="burp-asleep"]').count(), 0);
     await act('burp-start'); await page.waitForTimeout(1100); await act('feed-resume'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 0);
     await act('feed-pause'); await act('burp-start'); await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 0, 'feed still paused, so no sleep'); eq(await page.locator('.live.feed').count(), 1);
     await act('feed-stop'); eq((await stored()).events.filter(e => e.type === 'burp').length, 4);
-    await act('nav:trends'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--mile)'), 'burps drawn on the day timeline'); await act('nav:home');
+    await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--mile)'), 'burps drawn on the day timeline'); await act('nav:home');
     await page.locator('#view .row', { hasText: 'Burp' }).first().click(); ok((await text('.sheet h3')).toLowerCase().includes('burp')); await act('save-edit');
     await act('add-open'); await act('add-kind:burp'); await act('save-edit'); eq((await stored()).events.filter(e => e.type === 'burp').length, 5);
   });
   await step('timers overlap: feeding or burping while asleep; nothing is cancelled; warnings point out odd combinations', async () => {
     await act('nav:home'); await act('sleep-toggle'); await act('breast:R'); ok(!(await text('#snack')).includes('Check'), 'feeding while asleep is normal');
     eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('.live.feed').count(), 1);
-    await act('burp-start'); ok((await text('#snack')).includes('Check: the feed is still running'), await text('#snack')); eq(await page.locator('.live.feed').count(), 1, 'feed not cancelled');
-    await act('feed-resume').catch(() => {}); await act('feed-pause'); eq(await page.locator('#burp-run').count(), 1);
+    eq(await page.locator('#burp-offer').count(), 0, 'no burp offer while the feed runs'); await act('feed-pause'); await act('burp-start'); eq(await page.locator('.live.feed').count(), 1, 'feed not cancelled'); eq(await page.locator('#burp-run').count(), 1);
     await act('feed-resume'); ok((await text('#snack')).includes('burp timer stopped'), 'resuming a feed says it stopped the burp'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 1, 'sleep untouched by feed changes');
     await act('feed-stop'); await act('burp-start'); await act('sleep-toggle'); eq(await page.locator('#burp-run').count(), 1, 'waking keeps the burp running'); await act('sleep-toggle');
     ok((await text('#snack')).includes('burp timer still running'), 'falling asleep while burping'); eq(await page.locator('#burp-run').count(), 1);
@@ -425,17 +450,19 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     for (const n of ['Upright', 'Upright', 'Tummy time']) { if (await page.locator('#view .row', { hasText: n }).count()) { await page.locator('#view .row', { hasText: n }).first().click(); await act('delete'); } }
     eq((await stored()).events.filter(e => e.type === 'tummy').length, 0);
   });
-  await step('tummy time: start and stop, sessions and total for today, personal record, history', async () => {
-    await act('nav:home'); await page.locator('#tummy').scrollIntoViewIfNeeded(); eq(await text('#tummy-n'), '0'); eq(await text('#tummy-rec'), '–'); ok(await page.locator('#tummy [data-action="tummy-start"] svg').count() === 1, 'play icon');
-    await act('tummy-start'); ok(await page.locator('#tummy.on').count() === 1); await page.waitForTimeout(2200); ok(/0:0[1-9]/.test(await text('#tummy .v')), 'live timer'); await shot('16-tummy-running');
-    await act('tummy-stop'); ok(/Tummy time saved · \ds · first session/.test(await text('#snack')), await text('#snack'), 'check 1'); eq(await text('#tummy-n'), '1'); const rec1 = await text('#tummy-rec'); ok(/^\ds$/.test(rec1), rec1);
-    await act('tummy-start'); await page.waitForTimeout(300); await act('tummy-stop'); ok(!(await text('#snack')).includes('record'), 'shorter session is not a record'); eq(await text('#tummy-rec'), rec1);
-    await act('tummy-start'); await page.waitForTimeout(3300); await act('tummy-stop'); ok((await text('#snack')).includes('new record!'), 'check 2'); ok(await text('#tummy-rec') !== rec1, 'record updated');
-    eq(await text('#tummy-n'), '3'); ok(/^\ds$/.test(await text('#tummy-today')) || /^\d+s$/.test(await text('#tummy-today')), await text('#tummy-today'), 'check 3'); await shot('17-tummy'); await noOverflow('tummy card');
+  await step('tummy time: tile with today against the aim for the age, start and stop, personal record, history', async () => {
+    await act('nav:home'); await page.locator('#tummy').scrollIntoViewIfNeeded(); eq(await text('#tummy-today'), '0 min'); ok(/of \d+–\d+ min today/.test(await text('#tummy-aim')), await text('#tummy-aim')); ok(await page.locator('#tummy [data-action="tummy-start"] svg').count() === 1, 'play icon');
+    ok(await page.evaluate(() => { const t = document.querySelector('#tummy').getBoundingClientRect(), n = document.querySelector('.stat.diaper').getBoundingClientRect(); return Math.abs(t.top - n.top) < 2 && Math.abs(t.width - n.width) < 2; }), 'a square tile beside Nappy');
+    await act('tummy-start'); ok(await page.locator('#tummy.on').count() === 1, 'lit while running'); await page.waitForTimeout(2200); ok(/0:0[1-9]/.test(await text('#tummy .v')), 'live timer'); await shot('16-tummy-running');
+    await act('tummy-stop'); ok(/Tummy time saved · \ds · first session/.test(await text('#snack')), await text('#snack'), 'check 1'); eq(await page.locator('#tummy.on').count(), 0);
+    await act('tummy-start'); await page.waitForTimeout(300); await act('tummy-stop'); ok(!(await text('#snack')).includes('record'), 'shorter session is not a record');
+    await act('tummy-start'); await page.waitForTimeout(3300); await act('tummy-stop'); ok((await text('#snack')).includes('new record!'), 'check 2');
+    ok(/^\d+s$/.test(await text('#tummy-today')), await text('#tummy-today'), 'check 3'); await shot('17-tummy'); await noOverflow('tummy tile');
     await page.click('#tummy [data-action="show:tummy"]'); eq(await page.getAttribute('[data-action="filter:tummy"]', 'aria-pressed'), 'true'); eq(await rows(), 3); ok(/\ds · 3 sessions · longest \ds/.test(await text('#tl-sum')), await text('#tl-sum'), 'check 4');
     await page.locator('#view .row').first().click(); ok((await text('.sheet h3')).toLowerCase().includes('tummy'), 'check 5'); await act('save-edit');
-    await act('add-open'); await act('add-kind:tummy'); await act('save-edit'); eq(await rows(), 4); await page.reload(); eq(await text('#tummy-n'), '4'); await act('filter:all');
-    await act('nav:trends'); ok(/tummy time \(min a day/i.test(await text('#view')), 'check 6'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'on the day timeline'); await act('nav:home');
+    await act('add-open'); await act('add-kind:tummy'); await act('save-edit'); eq(await rows(), 4); await page.reload(); await act('filter:all');
+    await act('nav:trends'); await act('idet:tummy'); ok(/tummy time \(min a day/i.test(await text('#view')), 'check 6'); await act('idet:'); await act('idet:pat'); ok(/Tummy streak/i.test(await text('#ins-bests')), 'tummy in bests');
+    await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'on the day timeline'); await act('nav:home');
   });
   await step('milestone journal: suggestions or free text, date and notes, list newest first, edit, delete with undo', async () => {
     await act('nav:milestones'); ok((await text('#journal')).includes('Record your baby'), 'check 7'); await shot('18-journal-empty');
@@ -453,7 +480,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     ok((await text('#journal')).includes('First real laugh'), 'check 13'); await page.locator('#journal .row', { hasText: 'Grabbed my hair' }).click(); await act('moment-delete'); eq(await page.locator('#journal .row').count(), 1);
     await act('undo'); eq(await page.locator('#journal .row').count(), 2); await page.reload(); eq(await page.locator('#journal .row').count(), 2); await shot('20-journal'); await noOverflow('journal');
     eq((await stored()).events.filter(e => e.type === 'moment').length, 2); await act('nav:home'); eq(await page.locator('#view .row', { hasText: 'First real laugh' }).count(), 0, 'journal entries stay out of the care timeline');
-    await act('nav:trends'); ok(!(await page.locator('#day-svg').innerHTML()).includes('First real laugh'), 'check 14'); await act('nav:home');
+    await act('nav:trends'); await act('day-toggle'); ok(!(await page.locator('#day-svg').innerHTML()).includes('First real laugh'), 'check 14'); await act('nav:home');
   });
   await step('moving the start of a running timer moves its clock: breast feed (running and paused) and sleep', async () => {
     await act('nav:home'); const inp = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -475,7 +502,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('works installed and offline (service worker)', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-    await ctx.setOffline(true); await page.reload(); eq(await text('#top h1'), 'Sample baby'); await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 8); await ctx.setOffline(false);
+    await ctx.setOffline(true); await page.reload(); eq(await text('#top h1'), 'Sample baby'); await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 5); await ctx.setOffline(false);
   });
   await step('small phone (320px) and large text do not break the layout', async () => {
     await page.setViewportSize({ width: 320, height: 568 }); for (const v of ['home', 'trends', 'cry', 'milestones', 'more']) { await act('nav:' + v); await noOverflow(v + ' @320'); }

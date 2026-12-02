@@ -78,6 +78,7 @@ npm test             # everything below
 npm run test:unit    # logic, merge and Excel tests (Node 20+; Excel interop tests use python3+openpyxl and LibreOffice if present)
 npm run test:e2e     # single phone, fake microphone (needs Playwright + Chromium)
 npm run test:sync    # two phones against mock sync backends
+npm run test:mixed   # cutover: this version and the last release share one log
 ```
 - `index.html`: the whole app. `<script id="core">` is pure logic; `<script id="app-js">` is the UI.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png`: install and offline support. Bump `CACHE` in `sw.js` on each release.
