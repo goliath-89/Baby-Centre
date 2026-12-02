@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.18.5 · 2 December 2026
+
+- **Every chart in the indigo design.** The breast and bottle, left and right, and bottle amount charts under Night feeds now match the Insights cards: rounded bars in the softer tones, no grid lines, an "avg" line with its label, and values under the day labels. The sleep pattern, the Last 24 hours bar, the Day timeline and the growth chart use the same colours (green WHO bands on the growth chart).
+
 ## 1.18.4 · 2 December 2026
 
 - **Units and boy/girl are set once, by you.** Bottle units (ml or oz) are now a setting of the shared log, not of each phone. The main phone sets them once and the partner's phone uses the same, showing "Set by the owner" under Settings. Changing units on the main phone changes both phones. The partner's phone is no longer asked boy or girl for the growth charts; percentiles appear once the main phone has set it.

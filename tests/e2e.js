@@ -367,7 +367,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('trends reflect the log', async () => {
     await act('nav:trends'); const t = await text('#view'); ok(t.includes('Next feed') && t.includes('Next sleep')); ok(await page.locator('#view svg.chart').count() >= 3);
-    await act('idet:sleep'); ok(await page.locator('#view svg.chart rect[fill="var(--sleep)"]').count() >= 2, 'sleep blocks drawn'); await shot('04-trends-own');
+    await act('idet:sleep'); ok(await page.locator('#view svg.chart rect[fill="var(--sleep-c)"]').count() >= 2, 'sleep blocks drawn'); await shot('04-trends-own');
   });
   await step('milestones tick, count and persist', async () => {
     await act('nav:milestones'); eq(await text('#ms-count'), '0 of 12'); await act('ms:m0a'); await act('ms:c0c'); eq(await text('#ms-count'), '2 of 12');
@@ -511,7 +511,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.locator('#view .row').first().click(); ok((await text('.sheet h3')).toLowerCase().includes('tummy'), 'check 5'); await act('save-edit');
     await act('add-open'); await act('add-kind:tummy'); await act('save-edit'); eq(await rows(), 4); await page.reload(); await act('filter:all');
     await act('nav:trends'); await act('idet:tummy'); ok(/Aim by age/.test(await text('#view')), 'check 6'); await act('idet:'); await act('idet:pat'); ok(/Tummy streak/i.test(await text('#ins-bests')), 'tummy in bests');
-    await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'on the day timeline'); await act('nav:home');
+    await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes("var(--tummy-c)"), "on the day timeline"); await act('nav:home');
   });
   await step('milestone journal: suggestions or free text, date and notes, list newest first, edit, delete with undo', async () => {
     await act('nav:milestones'); ok((await text('#ms-journal')).includes('Milestone journal')); await page.click('#ms-journal'); eq(await text('#top h1'), 'Milestone journal'); ok((await text('#journal')).includes('Record your baby'), 'check 7'); await shot('18-journal-empty');

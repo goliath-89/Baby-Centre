@@ -2,6 +2,12 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.5] - 2026-12-02
+
+### Changed
+- `bars()` (stacked charts) redrawn in the indigo style: 320-wide, rounded bars clipped as one shape with a hairline between parts, medium tones (`CTONE`), no y-axis grid, "avg" line and label, shaded aim band, values row, tooltips.
+- Sleep pattern, Last 24 hours ribbon and Day timeline use the medium tones (`--sleep-c`, `--feed-c`, `--diaper-c`, `--tummy-c`); growth chart bands and median in `--mile`, the baby's line in `--feed-c`.
+
 ## [1.18.4] - 2026-12-02
 
 ### Added

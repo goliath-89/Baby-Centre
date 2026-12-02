@@ -42,7 +42,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await O.go('home'); await O.act('breast:R'); await O.page.waitForTimeout(1100); await O.act('feed-stop'); await O.act('diaper-open'); await O.act('diaper:wet'); await O.act('tummy-start'); await O.page.waitForTimeout(1100); await O.act('tummy-stop');
     await same(10); await N.page.waitForFunction(() => /wet/i.test(document.querySelector('.stat.diaper').textContent), null, { timeout: 8000 });
     ok(/Left/.test(await N.text('#next-side')), 'next side follows the old phone’s right-side feed: ' + await N.text('#next-side')); ok(/\ds/.test(await N.text('#tummy-today')), await N.text('#tummy-today'));
-    await N.go('trends'); await N.page.waitForSelector('#ins-cards'); await N.act('day-toggle'); ok((await N.page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'old phone’s tummy time on the new day timeline');
+    await N.go('trends'); await N.page.waitForSelector('#ins-cards'); await N.act('day-toggle'); ok((await N.page.locator('#day-svg').innerHTML()).includes('var(--tummy-c)'), 'old phone’s tummy time on the new day timeline');
   });
   await step('edits and deletes cross both ways', async () => {
     await N.go('home'); await N.page.locator('#view .row', { hasText: 'Nappy' }).first().click(); await N.act('delete'); await same(9);
