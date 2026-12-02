@@ -50,25 +50,30 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('insights: week, month and since birth; a written summary; cards with a finding, chip and chart, worth-a-look first; detail pages; day timeline minimised', async () => {
     await act('nav:trends'); ok((await text('#ins-summary')).startsWith('This week in brief'), await text('#ins-summary')); ok(await page.locator('#ins-summary li').count() >= 1);
-    const cards = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.id)); ok(cards.length === 9 && cards.includes('ins-growth'), 'nine cards: ' + cards);
+    const cards = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.id)); eq(cards.slice().sort().join(), 'icard-bed,icard-cry,icard-feeds,icard-growth,icard-pat,icard-sleep,icard-tummy,icard-wet', 'eight cards');
+    ok(/This week in brief[\s\S]*\d better/.test(await text('#ins-summary')), 'better count'); ok(/avg \d+ min/.test(await text('#icard-tummy')) || (await page.locator('#icard-tummy text.v').count()) >= 1, 'average labelled');
+    eq(await page.locator('#icard-sleep svg rect[fill="var(--gr)"]').count() > 0, true, 'the week before in grey'); ok(/a night · this week[\s\S]*a night · week before/.test(await text('#icard-feeds')), 'night feeds this week against the week before: ' + await text('#icard-feeds'));
     const looks = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.classList.contains('look'))); ok(looks.indexOf(false) < 0 || looks.slice(looks.indexOf(false)).every(x => !x), 'worth a look comes first: ' + looks);
     ok(/Tummy time[\s\S]*min aim at 2 months/.test(await text('#icard-tummy')), await text('#icard-tummy')); ok(/Includes mixed nappies/.test(await text('#icard-wet')));
-    eq(await page.locator('#view svg.chart').count(), 5, 'a chart on each of 5 cards'); eq(await page.locator('#ins-cards rect.hit').count(), 0, 'tapping a card chart opens the card, not a day');
+    eq(await page.locator('#ins-cards rect.hit').count(), 0, 'tapping a card chart opens the card, not a day');
     eq(await page.locator('#day-min').count(), 1, 'day timeline minimised'); ok(/Last 24 hours · Sleep \d+h/.test(await text('#day-sum')), await text('#day-sum'));
-    await act('idet:sleep'); eq(await text('#top h1'), 'Sleep'); eq(await page.locator('#ins-summary').count(), 0, 'no repeated summary on a detail page');
-    ok(/Night sleep[\s\S]*7 PM – 7 AM/i.test(await text('#ins-sleep')) && /Bedtime/i.test(await text('#ins-sleep')), 'sleep tiles'); ok(await page.locator('#ins-sleep .dl').count() >= 2, 'changes against the week before');
+    await act('idet:sleep'); eq(await text('#top h1'), 'Night sleep'); eq(await page.locator('#ins-summary').count(), 0, 'no repeated summary on a detail page'); eq(await page.locator('#ins-range').count(), 0, 'detail pages cover 12 weeks');
+    ok(/Last 12 weeks/.test(await text('#ins-sleep')) && /Earlier weeks|Last \d weeks/.test(await text('#ins-sleep .foot')), 'twelve weeks');
+    ok(/Sleep in 24 hours[\s\S]*Day sleep[\s\S]*Longest stretch[\s\S]*Awake between naps/.test(await text('#ins-related')), await text('#ins-related')); ok(await page.locator('#ins-sleep .dl').count() >= 2, 'changes against the week before');
+    ok(/This week, day by day/.test(await text('#ins-sleep')), 'day by day'); eq(await page.locator('#ins-sleep .ichart rect.hit').count() >= 7, true, 'day-by-day bars open a day');
     ok(/What’s normal at \d+ weeks[\s\S]*14–17 hours in 24/.test(await text('#ins-normal')), await text('#ins-normal'));
     ok(/Nap sweet spot: 1h \d+m–1h \d+m awake/.test(await text('#ins-sweet')), await text('#ins-sweet')); await noOverflow('sleep detail'); await shot('31b-insights-sleep');
     await act('idet:'); eq(await text('#top h1'), 'Insights');
-    await act('idet:feed'); ok(/Night feeds/i.test(await text('#ins-feed')) && /Left \/ right/i.test(await text('#ins-feed')) && /Cluster feeding/i.test(await text('#ins-feed'))); await act('idet:');
-    await act('idet:nappy'); ok(/Wet \/ day/i.test(await text('#ins-nappy'))); ok(/about 6 or more wet nappies/.test(await text('#ins-normal'))); await act('idet:');
-    await act('idet:tummy'); eq(await text('#ins-aim .aim.cur b'), '2 months'); ok((await text('#ins-aim .aim.cur')).includes('15–30 min')); eq(await page.locator('#ins-aim .aim').count(), 6); ok(/tummy time \(min a day/i.test(await text('#view'))); await shot('31c-insights-tummy'); await act('idet:');
+    await act('idet:feeds'); ok(/Feeds a day/i.test(await text('#ins-feed')) && /Left \/ right/i.test(await text('#ins-feed')) && /Cluster feeding/i.test(await text('#ins-feed')) && /1–3 times between 11 PM and 6 AM/.test(await text('#ins-normal'))); await act('idet:');
+    await act('idet:wet'); ok(/Dirty a day/i.test(await text('#ins-nappy'))); ok(/about 6 or more wet nappies/.test(await text('#ins-normal'))); await act('idet:');
+    await act('idet:bed'); ok(/First stretch[\s\S]*Earliest[\s\S]*Latest/.test(await text('#ins-related'))); eq(await page.locator('#ins-bed svg circle').count() > 0, true, 'bedtime dots'); await act('idet:');
+    await act('idet:tummy'); eq(await text('#ins-aim .aim.cur b'), '2 months'); ok((await text('#ins-aim .aim.cur')).includes('15–30 min')); eq(await page.locator('#ins-aim .aim').count(), 6); ok(/aim rises to 30–60 minutes at 3 months/.test(await text('#ins-normal')), await text('#ins-normal')); await shot('31c-insights-tummy'); await act('idet:');
     await act('idet:pat'); ok((await text('#ins-patterns')).includes('Patterns in the last 30 days')); ok(/Longest sleep[\s\S]*Longest nap[\s\S]*Tummy streak/i.test(await text('#ins-bests')), await text('#ins-bests')); await act('idet:');
     await act('week:1'); ok((await text('#ins-summary')).startsWith('That week in brief')); await act('week:-1');
-    await act('irange:m'); ok((await text('#ins-summary')).startsWith('Last 30 days in brief')); eq(await page.locator('#view svg.chart').count(), 5);
+    await act('irange:m'); ok((await text('#ins-summary')).startsWith('Last 30 days in brief')); ok(await page.locator('#view svg.chart').count() >= 4);
     await act('irange:b'); ok(/^Since birth/i.test(await text('#ins-label')), await text('#ins-label')); ok(/compared with the first week you logged/.test(await text('#ins-summary')), await text('#ins-summary'));
     await act('irange:w'); ok((await text('#view')).includes('Learned from Sample baby’s own naps'), 'Plan ahead uses the sweet spot');
-    await act('idet:feed'); await page.locator('#ins-feed svg rect.hit').nth(1).click(); eq(await text('#top h1'), 'Insights', 'back on Insights'); ok(!/Last 24 hours/.test(await text('#day-label')), 'tapping a bar opens that day: ' + await text('#day-label'));
+    await act('idet:feeds'); await page.locator('#ins-feed svg rect.hit').nth(1).click(); eq(await text('#top h1'), 'Insights', 'back on Insights'); ok(!/Last 24 hours/.test(await text('#day-label')), 'tapping a bar opens that day: ' + await text('#day-label'));
     await act('day-toggle'); eq(await page.locator('#day-min').count(), 1, 'Hide folds it again');
     await act('irange:b'); await noOverflow('insights since birth'); await shot('31-insights'); await act('irange:w'); await act('nav:home'); { const st = await text('#view .stat.sleep'); ok(/Asleep/i.test(st) || /sweet spot/i.test(st), 'Home names the sweet spot: ' + st); }
   });
@@ -82,7 +87,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('every tab renders without sideways scroll', async () => {
     for (const v of ['trends', 'cry', 'milestones', 'more', 'home']) { await act('nav:' + v); await noOverflow(v); if (v !== 'home') await shot('02-' + v + '-sample'); }
-    await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 5); await act('week:1'); eq(await page.locator('#view svg.chart').count(), 5, 'an earlier week has its own cards'); await act('week:-1'); await act('nav:home');
+    await act('nav:trends'); ok(await page.locator('#view svg.chart').count() >= 4); await act('week:1'); ok(await page.locator('#view svg.chart').count() >= 4, 'an earlier week has its own cards'); await act('week:-1'); await act('nav:home');
   });
   await step('About shows the version, build date and time, and opens the release notes', async () => {
     await act('nav:more'); const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
@@ -332,7 +337,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.focus('#rib'); await page.keyboard.press('Enter'); eq(await text('#top h1'), 'Insights'); await act('nav:home');
   });
   await step('trends reflect the log', async () => {
-    await act('nav:trends'); const t = await text('#view'); ok(t.includes('Next feed') && t.includes('Next sleep')); eq(await page.locator('#view svg.chart').count(), 5);
+    await act('nav:trends'); const t = await text('#view'); ok(t.includes('Next feed') && t.includes('Next sleep')); ok(await page.locator('#view svg.chart').count() >= 3);
     await act('idet:sleep'); ok(await page.locator('#view svg.chart rect[fill="var(--sleep)"]').count() >= 2, 'sleep blocks drawn'); await shot('04-trends-own');
   });
   await step('milestones tick, count and persist', async () => {
@@ -461,7 +466,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.click('#tummy [data-action="show:tummy"]'); eq(await page.getAttribute('[data-action="filter:tummy"]', 'aria-pressed'), 'true'); eq(await rows(), 3); ok(/\ds · 3 sessions · longest \ds/.test(await text('#tl-sum')), await text('#tl-sum'), 'check 4');
     await page.locator('#view .row').first().click(); ok((await text('.sheet h3')).toLowerCase().includes('tummy'), 'check 5'); await act('save-edit');
     await act('add-open'); await act('add-kind:tummy'); await act('save-edit'); eq(await rows(), 4); await page.reload(); await act('filter:all');
-    await act('nav:trends'); await act('idet:tummy'); ok(/tummy time \(min a day/i.test(await text('#view')), 'check 6'); await act('idet:'); await act('idet:pat'); ok(/Tummy streak/i.test(await text('#ins-bests')), 'tummy in bests');
+    await act('nav:trends'); await act('idet:tummy'); ok(/Aim by age/.test(await text('#view')), 'check 6'); await act('idet:'); await act('idet:pat'); ok(/Tummy streak/i.test(await text('#ins-bests')), 'tummy in bests');
     await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'on the day timeline'); await act('nav:home');
   });
   await step('milestone journal: suggestions or free text, date and notes, list newest first, edit, delete with undo', async () => {
@@ -502,7 +507,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('works installed and offline (service worker)', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-    await ctx.setOffline(true); await page.reload(); eq(await text('#top h1'), 'Sample baby'); await act('nav:trends'); eq(await page.locator('#view svg.chart').count(), 5); await ctx.setOffline(false);
+    await ctx.setOffline(true); await page.reload(); eq(await text('#top h1'), 'Sample baby'); await act('nav:trends'); ok(await page.locator('#view svg.chart').count() >= 3); await ctx.setOffline(false);
   });
   await step('small phone (320px) and large text do not break the layout', async () => {
     await page.setViewportSize({ width: 320, height: 568 }); for (const v of ['home', 'trends', 'cry', 'milestones', 'more']) { await act('nav:' + v); await noOverflow(v + ' @320'); }

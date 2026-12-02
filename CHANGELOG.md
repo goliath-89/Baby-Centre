@@ -2,6 +2,16 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.1] - 2026-12-02
+
+### Changed
+- Insights rebuilt to the indigo mockup: `ibars` (previous period in grey with its own average, current period with an "avg" label, dotted guide or shaded aim band, per-bar bands, today striped, optional tap-a-day), `ibed` (bedtime dots with median and spread) and `icmp` (this period against the one before). Cards: tummy time, night sleep, night feeds, wet nappies, bedtime, growth, crying, patterns and bests; the summary shows how many are better.
+- Detail pages (`idet:tummy|sleep|feeds|wet|bed`): 12-week chart (earlier weeks grey, last 4 coloured) with a one-line trend, "What's normal" with source and days logged, Related rows with changes, "This week, day by day" with tap-a-day, plus the sweet spot and sleep pattern (sleep) and the breast and bottle charts (feeds). No range switch on these pages.
+- New colour tokens `--gr`, `--feed-c`, `--sleep-c`, `--diaper-c`, `--tummy-c`; icons `trend`, `growth`, `bed`.
+
+### Removed
+- The separate "Feeds a day" card (now under Night feeds → Related).
+
 ## [1.18.0] - 2026-12-02
 
 ### Added

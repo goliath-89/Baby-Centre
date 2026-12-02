@@ -1,5 +1,19 @@
 # Release notes
 
+## 1.18.1 · 2 December 2026
+
+**Insights now match the indigo design.**
+
+- **Each card compares.** Night sleep shows this week's nights in colour beside the week before in grey, each with its average line and label. Night feeds shows this week against the week before as two bars. Tummy time and wet nappies show today striped while it is still going, with the aim or guide as a dotted line.
+- **Bedtime** shows one dot per night, with the usual time as a line and the usual spread shaded.
+- **"3 better"** on the summary counts the cards that improved or are on track.
+- **Tap a card for its detail page**, as designed:
+  - **The last 12 weeks**, earlier weeks in grey and the last 4 in colour, with one line on how things have changed.
+  - **What's normal** for your baby's age, with the source.
+  - **Related** numbers, such as day sleep, longest stretch, awake between naps, feeds a day, left and right, dirty nappies, or the earliest and latest bedtime.
+  - **This week, day by day**: tap a day to open its timeline.
+- Tummy time's page keeps the **aim by age** table. Night sleep keeps the nap sweet spot and the sleep pattern. Night feeds keeps the breast, bottle and left/right charts.
+
 ## 1.18.0 · 2 December 2026
 
 **A refreshed look for Home and Insights.** Your data and your partner's phone are not affected: nothing about how entries are stored has changed.
