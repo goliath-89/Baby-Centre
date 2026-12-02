@@ -85,7 +85,7 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
     await A.go('more'); await A.act('profile-open'); await A.page.fill('#f-name', 'Mia Rose'); await A.act('save-profile'); await B.go('home'); await B.until(() => document.querySelector('#top h1').textContent === 'Mia Rose', null, 3000);
   });
   await step('growth: the partner adds and edits measurements; the owner sets boy or girl; both phones see the same', async () => {
-    const sub = async (P, v) => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:dev"]'); if (v) await P.page.click('[data-action="sub:growth"]'); };
+    const sub = async (P, v) => { await P.page.click('[data-action="nav:more"]'); if (v) await P.page.click('[data-action="sub:growth"]'); };
     await sub(B, 1); ok((await B.text('#g-sex')).includes('Ask the owner'), 'partner cannot set sex'); eq(await B.page.locator('[data-action^="gsex:"]').count(), 0);
     await B.page.click('[data-action="growth-new"]'); await B.page.fill('#f-gwt', '4.5'); await B.page.click('[data-action="growth-save"]');
     await sub(A, 1); await A.until(() => /4\.5 kg/.test(document.querySelector('#view').textContent), null, 3000); await A.page.click('[data-action="gsex:m"]');
@@ -95,7 +95,7 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
     await A.go('more'); await B.go('home');
   });
   await step('appointments: the partner adds one, the owner adds notes, both phones see the same', async () => {
-    const open = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:dev"]'); await P.page.click('[data-action="sub:appts"]'); await P.page.click('[data-action="aview:list"]'); };
+    const open = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:appts"]'); await P.page.click('[data-action="aview:list"]'); };
     await B.page.click('[data-action="nav:home"]'); await open(B); await B.page.click('[data-action="appt-new"]'); await B.page.fill('#f-areason', 'Hearing test'); await B.page.click('[data-action="appt-save"]');
     await A.page.click('[data-action="nav:home"]'); await open(A); await A.until(() => /Hearing test/.test(document.querySelector('#view').textContent), null, 3000);
     await A.page.locator('#view .row', { hasText: 'Hearing test' }).click(); await A.page.fill('#f-anote', 'Passed both ears'); await A.page.click('[data-action="appt-save"]'); await A.page.click('#confirm-yes');

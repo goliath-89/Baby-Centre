@@ -46,7 +46,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     ok((await page.locator('[data-action="breast:L"] svg path').getAttribute('d')).startsWith('M19 12H6'), 'left arrow'); ok((await page.locator('[data-action="breast:R"] svg path').getAttribute('d')).startsWith('M5 12h13'), 'right arrow');
     ok(/Next breast side/.test(await text('.stat.feed')) && /Next (around|feed is due)/.test(await text('.stat.feed')) && /(usual|typical) gap/.test(await text('.stat.feed')), await text('.stat.feed'));
     eq(await page.locator('#view .sec', { hasText: 'Today so far' }).count(), 0); eq(await page.locator('#rib').count(), 1); ok((await text('#rib-read')).includes('Slide a finger'));
-    await page.click('[data-action="nav:more"]'); eq(await page.locator('#view .hub .dot.h-task, #view .hub .dot.h-dev, #view .hub .dot.h-vax, #view .hub .dot.h-cog').count(), 4, 'tinted icons'); await noOverflow('more'); await act('nav:home');
+    await page.click('[data-action="nav:more"]'); eq(await page.locator('#view .hub .bi').count(), 6, 'big tinted icons'); await noOverflow('more'); await act('nav:home');
   });
   await step('insights: week, month and since birth; a written summary; cards with a finding, chip and chart, worth-a-look first; detail pages; day timeline minimised', async () => {
     await act('nav:trends'); ok((await text('#ins-summary')).startsWith('This week in brief'), await text('#ins-summary')); ok(await page.locator('#ins-summary li').count() >= 1);
@@ -77,6 +77,15 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('day-toggle'); eq(await page.locator('#day-min').count(), 1, 'Hide folds it again');
     await act('irange:b'); await noOverflow('insights since birth'); await shot('31-insights'); await act('irange:w'); await act('nav:home'); { const st = await text('#view .stat.sleep'); ok(/Asleep/i.test(st) || /sweet spot/i.test(st), 'Home names the sweet spot: ' + st); }
   });
+  await step('refreshed Cry, Milestones and More: record ring, likely reasons from the day, progress ring, journal from both places', async () => {
+    await page.click('[data-action="nav:cry"]'); ok(/Tap, then hold the phone near Sample baby|Tap to record Sample baby crying/.test(await text('.rech')), await text('.rech'));
+    ok(/Likely right now[\s\S]*From Sample baby’s day/.test(await text('#cry-likely')), await text('#cry-likely')); ok(/(Last fed|Awake|Last nappy) .*(most likely|stands out)/i.test(await text('#cry-likely p')), await text('#cry-likely p'));
+    ok(await page.locator('#cry-hist .row').count() <= 5, 'five recent checks'); await noOverflow('cry'); await shot('06a-cry-refresh');
+    await page.click('[data-action="nav:milestones"]'); ok(/^\d+ of 12$/.test(await text('#ms-count'))); eq(await page.locator('.msring svg circle').count() >= 1, true, 'progress ring');
+    ok(/not yet|Reached/.test(await text('.mslist')), 'reached date or category'); await page.click('#ms-journal'); eq(await text('#top h1'), 'Milestone journal'); await page.click('[data-action="sub:"]'); eq(await text('#top h1'), 'More');
+    await page.click('[data-action="sub:growth"]'); eq(await text('#top h1'), 'Growth'); await page.click('[data-action="sub:"]'); eq(await text('#top h1'), 'More', 'growth goes back to More');
+    await page.click('[data-action="search-open"]'); eq(await page.locator('#f-search').count(), 1); await page.click('[data-action="sheet-close"]'); await noOverflow('more'); await shot('08a-more-refresh'); await page.click('[data-action="nav:home"]');
+  });
   await step('timeline shows today only; the back arrow walks through earlier days with the day, date and that day’s entries', async () => {
     ok(/^Today · \w{3}/.test(await text('#tl-when')), await text('#tl-when')); ok(await page.locator('[data-action="tl-day:-1"]').isDisabled(), 'cannot go past today');
     const today = await page.$$eval('#view .row .tm', r => r.length); ok(today > 0);
@@ -96,7 +105,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('sheet-close'); await act('nav:home');
   });
   await step('More is a menu; Settings holds sharing, baby, preferences, Excel, backup and About, with a back arrow', async () => {
-    await page.click('[data-action="nav:more"]'); eq(await text('#top h1'), 'More'); eq(await page.locator('#view .hub').count(), 4); ok((await text('#view')).includes('Tasks')); ok((await text('#view')).includes('Development tracker') && (await text('#view')).includes('Vaccinations'));
+    await page.click('[data-action="nav:more"]'); eq(await text('#top h1'), 'More'); eq(await page.locator('#view .hub').count(), 6); ok(/Tasks[\s\S]*Growth[\s\S]*Appointments[\s\S]*Vaccinations[\s\S]*Milestone journal[\s\S]*Settings/.test(await text('#view')), await text('#view')); eq(await page.locator('#view .srch[data-action="search-open"]').count(), 1, 'search bar');
     await shot('25-more-menu'); await page.click('[data-action="sub:settings"]'); eq(await text('#top h1'), 'Settings'); ok(await page.evaluate(() => document.querySelector('#view section').id === 'share'));
     for (const s of ['Baby', 'Bottle units', 'Appearance', 'Excel', 'Backup', 'About']) ok(/* headings are upper-cased on screen */ (await text('#view')).toUpperCase().includes(s.toUpperCase()), s);
     await page.click('[data-action="sub:"]'); eq(await text('#top h1'), 'More'); await act('nav:home');
@@ -183,7 +192,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('growth: More → Development tracker → Growth; ask boy/girl, check entries, percentile, same-day update, edit and delete ask first; not in the care timeline', async () => {
     const go = async a => page.click(`[data-action="${a}"]`);
-    await go('nav:more'); await go('sub:dev'); eq(await text('#top h1'), 'Development tracker'); await go('sub:growth'); eq(await text('#top h1'), 'Growth');
+    await go('nav:more'); await go('sub:growth'); eq(await text('#top h1'), 'Growth');
     ok((await text('#g-sex')).includes('Boy or girl'), 'asks for sex'); await go('gsex:f'); eq(await page.locator('#g-sex').count(), 0);
     await go('growth-new'); await page.fill('#f-gwt', '50'); await go('growth-save'); ok((await text('.sheet')).includes('Weight looks wrong'), 'out of range');
     await page.fill('#f-gwt', ''); await go('growth-save'); ok((await text('.sheet')).includes('at least one'), 'empty');
@@ -195,23 +204,23 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await go('gtab:wt'); await page.locator('[data-action^="growth-edit:"]').first().click(); await page.fill('#f-gwt', '4.2'); await go('growth-save');
     ok(/Weight: 4\.1 kg → 4\.2 kg/.test(await text('#confirm-lines'))); await page.click('#confirm-no'); eq(await page.inputValue('#f-gwt'), '4.2'); await go('growth-save'); await page.click('#confirm-yes'); ok((await text('#view')).includes('4.2 kg'));
     await page.locator('[data-action^="growth-edit:"]').first().click(); await go('growth-delete'); await page.click('#confirm-yes'); ok((await text('#snack')).includes('deleted')); await act('undo'); ok((await text('#view')).includes('4.2 kg'), 'undo delete');
-    await go('sub:dev'); ok(/Latest 4\.2 kg/.test(await text('#dev-growth')), await text('#dev-growth')); await go('sub:'); eq(await text('#top h1'), 'More');
+    await go('sub:'); ok(/Latest 4\.2 kg/.test(await text('#dev-growth')), await text('#dev-growth')); eq(await text('#top h1'), 'More');
     await go('nav:home'); ok(!(await text('#view')).includes('Growth'), 'not in the care timeline'); await noOverflow('growth');
   });
   await step('search: one search icon on every page finds notes by words, highlights them, and opens the entry', async () => {
     const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    await go('nav:more'); await go('sub:dev'); await go('sub:growth'); await go('growth-new'); await page.fill('#f-gday', ymd(new Date(Date.now() - 864e5))); await page.fill('#f-gwt', '4.15'); await page.fill('#f-gnote', 'Weighed at KK Ampang by Dr Lim'); await go('growth-save');
+    await go('nav:more'); await go('sub:growth'); await go('growth-new'); await page.fill('#f-gday', ymd(new Date(Date.now() - 864e5))); await page.fill('#f-gwt', '4.15'); await page.fill('#f-gnote', 'Weighed at KK Ampang by Dr Lim'); await go('growth-save');
     await page.click('#search-btn'); eq(await page.evaluate(() => document.activeElement.id), 'f-search'); await page.fill('#f-search', 'd'); ok((await text('#search-out')).includes('at least 2 letters'));
     await page.fill('#f-search', 'dr LIM'); ok(/1 result[\s\S]*Growth · 1[\s\S]*Measurement/i.test(await text('#search-out')), await text('#search-out')); eq(await page.locator('#search-out mark').count(), 2, 'both words highlighted');
     await page.fill('#f-search', 'mpang'); ok((await text('#search-out')).includes('Ampang'), 'falls back to matches inside words'); await page.fill('#f-search', 'zzzz'); ok((await text('#search-out')).includes('Nothing found'));
     await page.fill('#f-search', 'ampang'); await page.locator('.sres').first().click(); eq(await page.inputValue('#f-gnote'), 'Weighed at KK Ampang by Dr Lim', 'opens the entry');
     await go('growth-delete'); await page.click('#confirm-yes'); await page.click('#search-btn'); eq(await page.inputValue('#f-search'), 'ampang', 'remembers the last search'); ok((await text('#search-out')).includes('Nothing found'), 'deleted entries disappear');
-    await act('sheet-close'); await go('sub:dev'); await go('sub:'); await noOverflow('search'); await go('nav:home');
+    await act('sheet-close'); await go('sub:'); await noOverflow('search'); await go('nav:home');
   });
   await step('appointments: calendar and list, questions, validation, Home reminder, confirmed edits, copyable visit summary, measurements from a visit, delete', async () => {
     const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const tom = new Date(Date.now() + 864e5), yst = new Date(Date.now() - 864e5);
-    await go('nav:more'); await go('sub:dev'); await go('sub:appts'); eq(await text('#top h1'), 'Appointments'); ok((await text('#appt-day')).includes('No appointments'));
+    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Appointments'); ok((await text('#appt-day')).includes('No appointments'));
     const m0 = await text('#cal-month'); await go('amonth:1'); ok(await text('#cal-month') !== m0, 'next month'); await go('amonth:-1'); eq(await text('#cal-month'), m0);
     await go('appt-qs'); ok((await text('#snack')).includes('Add it first')); eq(await page.inputValue('#f-aday'), ymd(tom)); eq(await page.evaluate(() => document.activeElement.id), 'f-aqs');
     await page.fill('#f-aqs', 'Fever after vaccines?\nHow much milk?'); await go('appt-save'); ok((await text('.sheet')).includes('reason, place or doctor'), 'needs a reason, place or doctor');
@@ -223,7 +232,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.click('#appt-banner'); await go('appt-save'); ok((await text('#snack')).includes('No changes'));
     await page.click('#appt-banner'); await go('appt-copy'); const sum = await page.evaluate(() => navigator.clipboard.readText());
     ok(/^Visit summary: Mia/.test(sum) && sum.includes('KK Bangsar') && sum.includes('- Fever after vaccines?') && sum.includes('Notes\nBring the pink book') && !/Daily average/.test(sum), sum); await act('sheet-close'); // no complete day was logged before today, so no daily average
-    await go('nav:more'); await go('sub:dev'); ok(/^Next: Tomorrow/.test(await text('#dev-appt')), await text('#dev-appt')); await go('sub:appts');
+    await go('nav:more'); ok(/^Next: Tomorrow/.test(await text('#dev-appt')), await text('#dev-appt')); await go('sub:appts');
     await go('aday:' + ymd(yst)); await go('appt-new'); eq(await page.inputValue('#f-aday'), ymd(yst)); await page.fill('#f-adoc', 'Dr Lim'); await go('appt-save');
     await go('aview:list'); ok((await text('#appt-past')).includes('Dr Lim') && (await text('#appt-up')).includes('2-month vaccines'));
     await page.locator('#appt-past .row').first().click(); await go('appt-growth'); eq(await page.inputValue('#f-gday'), ymd(yst), 'measurement dated on the visit'); await act('sheet-close');
@@ -248,13 +257,13 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.click('#vax-cards .vcard'); await go('card-delete'); await page.click('#confirm-yes'); eq(await page.locator('#vax-cards img').count(), 0); await act('undo'); eq(await page.locator('#vax-cards img').count(), 1, 'undo brings the photo back');
     await go('vtab:kkm'); ok((await text('#view .seg')).includes('KKM info')); await page.waitForFunction(() => document.getElementById('kkm-img').naturalWidth > 1000);
     await go('view-kkm'); ok(await page.isVisible('#viewer')); await page.dblclick('#viewer', { position: { x: 195, y: 420 } }); ok((await page.getAttribute('#viewer-img', 'style')).includes('scale(2.5)'), 'double-tap zooms'); await page.keyboard.press('Escape'); ok(await page.isHidden('#viewer'), 'closes'); ok((await page.getAttribute('#kkm-link', 'href')).startsWith('https://www.malaysia.gov.my/')); await shot('29-kkm');
-    await go('sub:'); await go('sub:dev'); await go('sub:appts'); await go('aday:' + yst); await go('appt-new'); await page.fill('#f-aplace', 'KK Ampang'); await go('appt-save');
+    await go('sub:'); await go('sub:appts'); await go('aday:' + yst); await go('appt-new'); await page.fill('#f-aplace', 'KK Ampang'); await go('appt-save');
     await page.locator('#appt-day .row').first().click(); await go('appt-vax'); ok((await text('#vax-visit')).includes('KK Ampang')); await go('vax-open:hepb0'); eq(await page.inputValue('#f-vday'), yst); eq(await page.inputValue('#f-vwhere'), 'KK Ampang'); await go('vax-save'); await go('vax-visit-done');
-    await go('sub:'); await go('sub:dev'); await go('sub:appts'); await go('aday:' + yst); await page.locator('#appt-day .row').first().click(); await go('appt-copy');
+    await go('sub:'); await go('sub:appts'); await go('aday:' + yst); await page.locator('#appt-day .row').first().click(); await go('appt-copy');
     ok(/Vaccines given\n- BCG \(single dose\), batch X1\n- Hepatitis B \(birth dose\)/.test(await page.evaluate(() => navigator.clipboard.readText())), await page.evaluate(() => navigator.clipboard.readText()));
     await go('appt-delete'); await page.click('#confirm-yes');
     // tidy up so later steps see the same log as before
-    await go('sub:dev'); await go('sub:'); await go('sub:vax'); await go('vtab:card'); await page.click('#vax-cards .vcard'); await go('card-delete'); await page.click('#confirm-yes'); await go('vtab:given');
+    await go('sub:'); await go('sub:vax'); await go('vtab:card'); await page.click('#vax-cards .vcard'); await go('card-delete'); await page.click('#confirm-yes'); await go('vtab:given');
     while (await page.locator('#vax-given .row').count()) { await page.locator('#vax-given .row').first().click(); await go('vax-delete'); await page.click('#confirm-yes'); }
     await noOverflow('vaccinations'); await go('vtab:sched'); await go('nav:home');
   });
@@ -470,7 +479,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--tummy)'), 'on the day timeline'); await act('nav:home');
   });
   await step('milestone journal: suggestions or free text, date and notes, list newest first, edit, delete with undo', async () => {
-    await act('nav:milestones'); ok((await text('#journal')).includes('Record your baby'), 'check 7'); await shot('18-journal-empty');
+    await act('nav:milestones'); ok((await text('#ms-journal')).includes('Milestone journal')); await page.click('#ms-journal'); eq(await text('#top h1'), 'Milestone journal'); ok((await text('#journal')).includes('Record your baby'), 'check 7'); await shot('18-journal-empty');
     await act('moment-new'); eq(await page.locator('#m-sugs .sug').count(), 30, '30 suggestions'); await act('moment-save'); ok((await text('#sheet-err')).includes('Enter the milestone'), 'check 8');
     await page.locator('#m-sugs .sug', { hasText: 'First laugh' }).click(); eq(await page.inputValue('#f-mtitle'), 'First laugh'); await page.fill('#f-mnote', 'Giggled at the cat\nTwice!'); await shot('19-journal-add');
     const today = await page.inputValue('#f-mday'); await act('moment-save'); ok((await text('#snack')).includes('Milestone added · First laugh'), 'check 9');
@@ -483,7 +492,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('moment-new'); ok(await page.locator('#m-sugs .sug.done', { hasText: 'First laugh' }).count() === 1, 'recorded suggestion is ticked'); await act('sheet-close');
     await page.locator('#journal .row', { hasText: 'First laugh' }).click(); eq(await page.inputValue('#f-mday'), today); await page.fill('#f-mnote', 'Giggled at the cat'); await page.fill('#f-mtitle', 'First real laugh'); await act('moment-save');
     ok((await text('#journal')).includes('First real laugh'), 'check 13'); await page.locator('#journal .row', { hasText: 'Grabbed my hair' }).click(); await act('moment-delete'); eq(await page.locator('#journal .row').count(), 1);
-    await act('undo'); eq(await page.locator('#journal .row').count(), 2); await page.reload(); eq(await page.locator('#journal .row').count(), 2); await shot('20-journal'); await noOverflow('journal');
+    await act('undo'); eq(await page.locator('#journal .row').count(), 2); await page.reload(); ok(/2 moments saved/.test(await text('#hub-journal')), 'count on More'); await page.click('[data-action="journal-open"]'); eq(await page.locator('#journal .row').count(), 2); await shot('20-journal'); await noOverflow('journal');
     eq((await stored()).events.filter(e => e.type === 'moment').length, 2); await act('nav:home'); eq(await page.locator('#view .row', { hasText: 'First real laugh' }).count(), 0, 'journal entries stay out of the care timeline');
     await act('nav:trends'); await act('day-toggle'); ok(!(await page.locator('#day-svg').innerHTML()).includes('First real laugh'), 'check 14'); await act('nav:home');
   });

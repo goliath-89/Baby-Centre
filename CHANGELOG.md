@@ -2,6 +2,13 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.2] - 2026-12-02
+
+### Changed
+- Cry check: 168 px record button with two rings and the prompt below it; `likelyNow` card ("Likely right now") from `Core.cryContext` (time since the last feed against the usual gap, time awake against the wake window, under 30 min since a feed, 150+ min since a nappy); Recent checks shows 5 with an "All" toggle (`cry-all`).
+- Milestones: progress ring, one list grouped by area without headings (area and "not yet" in the row), pink ticks for reached milestones; the journal moved to its own More page (`journal-open`, `ui.sub = 'journal'`), linked from Milestones and More.
+- More: search bar (`search-open`), flat list with 52 px tinted icons and spacing between groups, Growth and Appointments listed directly (their back button returns to More; `sub:dev` still works), badges for tasks due and vaccinations overdue.
+
 ## [1.18.1] - 2026-12-02
 
 ### Changed

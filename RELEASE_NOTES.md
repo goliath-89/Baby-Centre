@@ -1,5 +1,20 @@
 # Release notes
 
+## 1.18.2 · 2 December 2026
+
+**Cry check, Milestones and More in the indigo design.** Nothing about your data or sharing changed.
+
+- **Cry check:** one big record button with soft rings, "Tap, then hold the phone near (your baby)", and "5 seconds is enough. Nothing is uploaded."
+- **Likely right now:** before you record, a card reads the day's log, for example "Last fed 2h 05m ago and awake 52m, so hungry or tired are most likely."
+- **Recent checks** shows the last 5, with "All" for the rest.
+- **Milestones:** a progress ring ("6 of 12 reached") above the age tabs, then one list. Reached milestones show a pink tick and the date. The rest show their area (motor, sensory, communication, feeding) and "not yet".
+- **Milestone journal** has its own page, opened from the bottom of Milestones or from More.
+- **More:**
+  - A search bar at the top.
+  - Larger round, coloured icons with no section labels.
+  - Growth and Appointments are listed directly (no "Development tracker" step).
+  - Badges show tasks due and overdue vaccinations.
+
 ## 1.18.1 · 2 December 2026
 
 **Insights now match the indigo design.**

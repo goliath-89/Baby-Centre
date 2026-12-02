@@ -99,6 +99,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - The bottle sheet offers Start timer as well as Save. A running bottle shows on Home as "Bottle feeding · amount", "Since <time>" and a clock, with Discard and Done; the dock's Bottle button becomes Done. Done asks how much was drunk (prefilled) and saves the length.
 
 ### 5.5 Cry check
+- v1.18.2: large record button with rings and the prompt below; a "Likely right now" card from the day's log before recording; the last 5 checks with "All".
 - Record 5 seconds with the microphone, or upload a clip.
 - The clip is analysed on the phone. Audio is never stored or sent anywhere.
 - Output: most likely cause, top three causes with percentages, pitch, burst count, distress level, steps to try, what the result is based on, and safety guidance.
@@ -122,11 +123,13 @@ Research supports that cry acoustics mainly signal how distressed a baby is; the
 Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Lester; LaGasse, Neal & Lester 2005; ChatterBaby (UCLA).
 
 ### 5.6 Milestones
+- v1.18.2: a progress ring with "N of 12 reached" above the age tabs, one list (area and "not yet" shown in the row, reached ones with a pink tick and date), and a link to the Milestone journal.
 - Bands 0–3, 4–6, 7–9, 10–12 months; areas Motor, Sensory, Communication, Feeding.
 - Opens on the band for the baby's age. Tap to mark reached (dated today), tap again to clear.
 - Wording is original; content follows CDC and Pathways.org checklists.
 
 ### 5.6a Milestone journal (v1.6)
+- v1.18.2: its own page under More (also linked from Milestones).
 - Section at the top of the Milestones tab, above the development checklist.
 - Add: title (one of 30 suggestions, or free text up to 80 characters), date (between birth and today) and optional notes (up to 1,000 characters).
 - Suggestions, grouped by typical age: newborn to 1 month (first bath, first trip outside, lifts head briefly on tummy, follows a face, first real smile); 2–3 months (first coo, first laugh, holds head steady, grasps a rattle, pushes up on forearms); 4–6 months (rolls tummy to back, rolls back to tummy, reaches for a toy, first babble, sits with support, first taste of solid food, turns to their name); 7–9 months (sits without support, first tooth, passes a toy hand to hand, starts crawling, plays peekaboo, pulls up to stand, waves bye-bye); 10–12 months (claps hands, picks up food with finger and thumb, cruises along furniture, first word, stands alone, first steps). Already-recorded suggestions are ticked; the group for the baby's current age is marked.
@@ -134,6 +137,7 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - Stored as its own entry type; included in Excel ("Milestone journal" sheet: Date, Milestone, Notes, ID), backup and sync; excluded from the care timeline, daily counts and charts.
 
 ### 5.7 More
+- v1.18.2: search bar, then Tasks; Growth, Appointments, Vaccinations, Milestone journal; Settings, as rows with large tinted icons and spacing instead of headings. Badges for tasks due and vaccinations overdue.
 - Baby profile, bottle units, appearance (match phone, light, dark).
 - About: version, build date and time, and the release notes shown in the app (v1.7).
 - Share with partner (5.8), Excel (5.9).
