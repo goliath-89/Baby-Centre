@@ -44,7 +44,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('nav:home'); eq(await page.locator('.status > .stat').count(), 4); eq(await page.locator('.status > .stat.feed, .status > .stat.sleep, .status > .stat.diaper, .status > #tummy').count(), 4);
     ok(await page.evaluate(() => { const r = [...document.querySelectorAll('.status > .stat')].map(e => e.getBoundingClientRect()); return Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[0].top - r[1].top) < 2 && Math.abs(r[2].top - r[3].top) < 2 && r[2].top > r[0].top; }), 'two by two');
     ok((await page.locator('[data-action="breast:L"] svg path').getAttribute('d')).startsWith('M19 12H6'), 'left arrow'); ok((await page.locator('[data-action="breast:R"] svg path').getAttribute('d')).startsWith('M5 12h13'), 'right arrow');
-    ok(/Next breast side/.test(await text('.stat.feed')) && /Next (around|feed is due)/.test(await text('.stat.feed')) && /(usual|typical) gap/.test(await text('.stat.feed')), await text('.stat.feed'));
+    eq(await page.locator('#next-side').count(), 0, 'next side lives in the dock'); ok(/Next (around|feed is due)/.test(await text('.stat.feed')) && /(usual|typical) gap/.test(await text('.stat.feed')), await text('.stat.feed'));
     eq(await page.locator('#view .sec', { hasText: 'Today so far' }).count(), 0); eq(await page.locator('#rib').count(), 1); ok((await text('#rib-read')).includes('Slide a finger'));
     await page.click('[data-action="nav:more"]'); eq(await page.locator('#view .hub .bi').count(), 6, 'big tinted icons'); await noOverflow('more'); await act('nav:home');
   });
@@ -143,7 +143,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('breast:R'); ok((await text('.live.feed')).includes('right')); await page.waitForTimeout(1200);
     await act('feed-stop'); eq(await page.locator('.live.feed').count(), 0); eq(await rows(), 1);
     const e = (await stored()).events[0]; ok(e.end && e.lsec >= 1 && e.rsec >= 1 && e.side === 'R' && !e.segStart, JSON.stringify(e));
-    eq(await page.locator('[data-action="breast:L"] .tag').count(), 1, 'left is tagged next'); eq((await text('#last-side')).toUpperCase(), 'RIGHT', 'last side shown'); eq((await text('#next-side .pill')).toUpperCase(), 'LEFT', 'next side is the other one'); ok(/^\s*LAST FEED\s*RIGHT/i.test(await text('.stat.feed .k')), await text('.stat.feed .k'));
+    eq(await page.locator('[data-action="breast:L"] .tag').count(), 1, 'left is tagged next'); eq((await text('#last-side')).toUpperCase(), 'RIGHT', 'last side shown'); ok(/^\s*LAST FEED\s*RIGHT/i.test(await text('.stat.feed .k')), await text('.stat.feed .k'));
   });
   await step('undo brings back the running feed, then finish it again', async () => {
     await act('undo'); eq(await page.locator('.live.feed').count(), 1); await act('feed-stop'); eq(await rows(), 1);
@@ -160,7 +160,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.locator('#view .row').first().click(); await act('delete'); eq(await rows(), 1);
   });
   await step('bottle: stepper and save in two taps', async () => {
-    await act('bottle-open'); eq(await page.inputValue('#f-amount'), '120'); await act('amt:1'); await act('save-bottle'); eq((await text('#last-side')).toUpperCase(), 'BOTTLE', 'last feed was a bottle'); eq((await text('#next-side .pill')).toUpperCase(), 'LEFT', 'next breast side still shown after a bottle');
+    await act('bottle-open'); eq(await page.inputValue('#f-amount'), '120'); await act('amt:1'); await act('save-bottle'); eq((await text('#last-side')).toUpperCase(), 'BOTTLE', 'last feed was a bottle'); eq(await page.locator('[data-action="breast:L"] .tag').count(), 1, 'next breast side still tagged after a bottle');
     eq(await rows(), 2); ok((await text('#view .row')).includes('130 ml')); ok((await text('#snack')).includes('130 ml'));
   });
   await step('bottle timer: start with the amount, a titled card that survives a reload, finish with what was drunk, or discard', async () => {

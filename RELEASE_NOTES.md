@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.18.6 · 2 December 2026
+
+- **Growth in the indigo design.**
+  - Weight, Length, Head and Summary tabs in the new style.
+  - One card per measure, with its status ("In the usual range", "On his curve" or "Worth a look") and a plain line, for example "5.02 kg, Zavian's weight percentile: 16th, on the smaller side for boys this age."
+  - The chart has green WHO bands, a dashed median and tooltips on every measurement.
+  - First, Now and Change sit under the chart, then "What this means" in the green card.
+- **More room on Home.** The Last feed tile no longer repeats the next breast side; the Left/Right buttons below already mark it with "next".
+
 ## 1.18.5 · 2 December 2026
 
 - **Every chart in the indigo design.** The breast and bottle, left and right, and bottle amount charts under Night feeds now match the Insights cards: rounded bars in the softer tones, no grid lines, an "avg" line with its label, and values under the day labels. The sleep pattern, the Last 24 hours bar, the Day timeline and the growth chart use the same colours (green WHO bands on the growth chart).

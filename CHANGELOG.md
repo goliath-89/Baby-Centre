@@ -2,6 +2,13 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.6] - 2026-12-02
+
+### Changed
+- Growth page restyled to the indigo mockup: `.pseg` tabs, `#g-card` with status chip, finding (`#g-pct`), chart with tooltip readout and foot, First/Now/Change, "What this means" (`#g-meaning`) as the green card on every tab. Percentile wording: under 25th smaller side, over 75th bigger side.
+- Home: the "Next breast side" line removed from the Last feed tile (the dock tags the next side).
+- Segment labels wrap on narrow phones.
+
 ## [1.18.5] - 2026-12-02
 
 ### Changed

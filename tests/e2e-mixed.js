@@ -41,7 +41,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   await step('everything the old phone logs reaches the new one, and shows on its tiles and Insights', async () => {
     await O.go('home'); await O.act('breast:R'); await O.page.waitForTimeout(1100); await O.act('feed-stop'); await O.act('diaper-open'); await O.act('diaper:wet'); await O.act('tummy-start'); await O.page.waitForTimeout(1100); await O.act('tummy-stop');
     await same(10); await N.page.waitForFunction(() => /wet/i.test(document.querySelector('.stat.diaper').textContent), null, { timeout: 8000 });
-    ok(/Left/.test(await N.text('#next-side')), 'next side follows the old phone’s right-side feed: ' + await N.text('#next-side')); ok(/\ds/.test(await N.text('#tummy-today')), await N.text('#tummy-today'));
+    eq(await N.page.locator('[data-action="breast:L"] .tag').count(), 1, 'next side follows the old phone’s right-side feed'); ok(/\ds/.test(await N.text('#tummy-today')), await N.text('#tummy-today'));
     await N.go('trends'); await N.page.waitForSelector('#ins-cards'); await N.act('day-toggle'); ok((await N.page.locator('#day-svg').innerHTML()).includes('var(--tummy-c)'), 'old phone’s tummy time on the new day timeline');
   });
   await step('edits and deletes cross both ways', async () => {
