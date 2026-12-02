@@ -51,6 +51,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Prediction: median of the baby's recent feed-to-feed gaps (last 4 days, at least 3 gaps), otherwise a typical gap for the age.
 
 ### 5.2a Burp timer (v1.5)
+- v1.18.4: every breast or bottle feed's sheet has "Burp after this feed" with Burp now (timer) and + Add burp time (past burp from the feed's end), and shows the burp already logged.
 - Purpose: record burping or upright time after a feed, and hand over to sleep without another tap.
 - Offered on Home while a feed is paused, and for 30 minutes after the last milk feed ends, once per feed. Not offered while the baby is asleep.
 - v1.18: offered as a card with Start burp, Fell asleep and Skip; the quieter always-present row was removed. A past burp can be added from "Add past entry".
@@ -192,6 +193,7 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - Case- and accent-insensitive; every word must match; words match from their start, falling back to matching anywhere when that finds nothing. Results are grouped by section, newest first (up to 100), with the matching words highlighted; tapping one opens that entry. The last query is kept while the app is open.
 
 ### 5.8 Share with partner (v1.1)
+- v1.18.4: bottle units are a shared setting of the log (record `cfg`), set on the main phone and inherited by the partner, who sees them read-only. Boy/girl is set only on the main phone; the partner is never asked.
 **What the user gets.** Both phones hold the same log: entries, running timers, milestones and the baby profile. A feed started on one phone shows as a live timer on the other and can be switched or stopped from either. Units and appearance stay per phone.
 
 **Rules.**

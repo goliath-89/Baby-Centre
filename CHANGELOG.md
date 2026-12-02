@@ -2,6 +2,16 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.4] - 2026-12-02
+
+### Added
+- Shared log setting record `cfg` ({units, u}; `state.shared`), synced and merged newest-wins like the profile, kept by backups. `unitsNow()` uses it before the phone's own `settings.units`. The owner's phone publishes its units once when sharing is up; partners see the units read-only. Older versions ignore `cfg` (the hosted transport updates fields, so it is never overwritten).
+- Feed edit sheet: "Burp after this feed" (`burpFor`) with `burp-now` and `burp-add:<feedId>` (past burp from the feed's end).
+
+### Changed
+- Growth: the boy/girl question is shown only to the owner; partners see a short note instead.
+- More: equal gaps between rows; subtitles clamp to two lines.
+
 ## [1.18.3] - 2026-12-02
 
 ### Added

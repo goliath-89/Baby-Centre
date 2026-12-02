@@ -86,7 +86,7 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
   });
   await step('growth: the partner adds and edits measurements; the owner sets boy or girl; both phones see the same', async () => {
     const sub = async (P, v) => { await P.page.click('[data-action="nav:more"]'); if (v) await P.page.click('[data-action="sub:growth"]'); };
-    await sub(B, 1); ok((await B.text('#g-sex')).includes('Ask the owner'), 'partner cannot set sex'); eq(await B.page.locator('[data-action^="gsex:"]').count(), 0);
+    await sub(B, 1); eq(await B.page.locator('#g-sex').count(), 0, 'partner is not asked boy or girl'); ok((await B.text('#g-wait')).includes('main phone')); eq(await B.page.locator('[data-action^="gsex:"]').count(), 0);
     await B.page.click('[data-action="growth-new"]'); await B.page.fill('#f-gwt', '4.5'); await B.page.click('[data-action="growth-save"]');
     await sub(A, 1); await A.until(() => /4\.5 kg/.test(document.querySelector('#view').textContent), null, 3000); await A.page.click('[data-action="gsex:m"]');
     await B.until(() => !document.querySelector('#g-sex') && /percentile: /.test(document.querySelector('#g-pct').textContent), null, 3000);
@@ -202,11 +202,22 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     eq(await CB.page.locator('#view [data-action="export"], #view [data-action="xl-export"]').count(), 2); if (SHOTS) await CB.page.screenshot({ path: path.join(SHOTS, 's7-partner-more.png'), fullPage: true });
     await CA.page.reload(); await CA.go('more'); await CA.until(() => document.querySelector('#sync-status').textContent === 'Shared · up to date'); eq(await CA.page.locator('#view [data-action="import-open"], #view [data-action="xl-pick"], #view [data-action="erase-open"], #view [data-action="profile-open"]').count(), 4);
   });
+  await step('hosted page: bottle units are set once by the owner and the partner inherits them; the partner is never asked boy or girl', async () => {
+    await CA.until(() => !!JSON.parse(localStorage.getItem('babycentre.v1')).data.shared, null, 6000); // the owner's phone shares its units on its own
+    await CB.until(() => (JSON.parse(localStorage.getItem('babycentre.v1')).data.shared || {}).units === 'ml', null, 6000);
+    await CA.go('more'); await CA.act('units:oz'); ok((await CA.text('#snack')).includes('on both phones'), await CA.text('#snack'));
+    await CB.until(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.shared.units === 'oz', null, 6000);
+    await CB.go('more'); eq(await CB.page.locator('[data-action^="units:"]').count(), 0, 'no units choice on the partner'); ok((await CB.text('#units')).includes('Ounces') && (await CB.text('#units')).includes('Set by the owner'), await CB.text('#units'));
+    await CB.go('home'); await CB.act('bottle-open'); ok((await CB.text('.sheet')).includes(' oz'), 'the bottle sheet uses ounces'); await CB.act('sheet-close');
+    await CB.page.click('[data-action="nav:more"]'); await CB.page.click('[data-action="sub:growth"]'); eq(await CB.page.locator('#g-sex, [data-action^="gsex:"]').count(), 0, 'not asked boy or girl'); eq(await CB.page.locator('#g-wait').count(), 1);
+    await CA.page.click('[data-action="nav:more"]'); await CA.page.click('[data-action="sub:growth"]'); eq(await CA.page.locator('#g-sex').count(), 1, 'the owner is asked once');
+    await CA.go('more'); await CA.act('units:ml'); await CB.until(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.shared.units === 'ml', null, 6000); await CB.go('home'); await CA.go('home');
+  });
   await step('hosted page: when the browser forgets everything, the partner is rejoined and keeps their units and theme', async () => {
-    await CB.go('more'); await CB.act('units:oz'); await CB.act('theme:dark'); await CB.page.waitForTimeout(400); ok(mock.pdocs['data/users/u_b/prefs'] && mock.pdocs['data/users/u_b/prefs'].units === 'oz', JSON.stringify(mock.pdocs));
+    await CB.go('more'); await CB.act('theme:dark'); await CB.page.waitForTimeout(400); ok(mock.pdocs['data/users/u_b/prefs'] && mock.pdocs['data/users/u_b/prefs'].theme === 'dark', JSON.stringify(mock.pdocs));
     await CB.page.evaluate(() => localStorage.clear()); await CB.page.reload(); await CB.go('home');
     await CB.until(() => document.querySelector('#top h1').textContent === 'Noah'); await CB.untilRows(1); await CB.go('more');
-    eq(await CB.page.getAttribute('[data-action="units:oz"]', 'aria-pressed'), 'true', 'units remembered'); eq(await CB.page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme remembered');
+    eq(await CB.page.locator('[data-action^="units:"]').count(), 0, 'units come from the owner'); eq(await CB.page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme remembered');
     eq(await CB.text('#sync-status'), 'Shared · up to date');
     // after a deliberate Stop sharing, a forgotten browser does not rejoin by itself
     await CB.act('share-stop'); await CB.page.waitForTimeout(400); await CB.page.evaluate(() => localStorage.clear()); await CB.page.reload(); await CB.go('home');

@@ -467,6 +467,21 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.locator('#view .row', { hasText: 'Burp' }).first().click(); ok((await text('.sheet h3')).toLowerCase().includes('burp')); await act('save-edit');
     await act('add-open'); await act('add-kind:burp'); await act('save-edit'); eq((await stored()).events.filter(e => e.type === 'burp').length, 5);
   });
+  await step('burp later from any feed: the feed’s sheet starts the burp timer or logs a burp with start and end', async () => {
+    await act('nav:home'); const nb = async () => (await stored()).events.filter(e => e.type === 'burp').length, b0 = await nb();
+    await act('bottle-open'); await act('save-bottle'); await act('burp-skip'); ok((await text('#snack')).includes('tap the feed in the Timeline'), await text('#snack')); eq(await page.locator('#burp-offer').count(), 0);
+    await act('filter:all'); await page.locator('#view .row', { hasText: 'Bottle' }).first().click(); ok((await text('#burp-for')).includes('No burp logged after this feed'), await text('#burp-for'));
+    eq(await page.locator('#burp-for [data-action="burp-now"]').count(), 1); await page.click('#burp-for [data-action^="burp-add:"]'); ok((await text('.sheet h3')).includes('Add past entry')); eq(await page.getAttribute('[data-action="add-kind:burp"]', 'aria-pressed'), 'true');
+    await act('save-edit'); eq(await nb(), b0 + 1, 'burp added');
+    await page.locator('#view .row', { hasText: 'Bottle' }).first().click(); ok(/Burped .* from /.test(await text('#burp-for')), await text('#burp-for'));
+    await page.click('#burp-for [data-action="burp-now"]'); eq(await page.locator('#burp-run').count(), 1, 'timer started from the feed'); await act('burp-stop'); eq(await nb(), b0 + 2);
+    await page.locator('#view .row', { hasText: 'Breast' }).first().click().catch(() => {}); if (await page.locator('.sheet').count()) { eq(await page.locator('#burp-for').count(), 1, 'breastfeeds too'); await act('sheet-close'); }
+    await act('add-open'); eq(await page.locator('#burp-for').count(), 0, 'not on a new entry'); await act('sheet-close');
+  });
+  await step('More: menu rows evenly spaced', async () => {
+    await page.click('[data-action="nav:more"]'); const rs = await page.locator('#view .hubs2 .hub').evaluateAll(b => b.map(x => x.getBoundingClientRect()).map(r => [r.top, r.bottom]));
+    const gaps = rs.slice(1).map((r, i) => Math.round(r[0] - rs[i][1])); ok(gaps.every(g => g === gaps[0]), 'gaps ' + gaps); await act('nav:home');
+  });
   await step('timers overlap: feeding or burping while asleep; nothing is cancelled; warnings point out odd combinations', async () => {
     await act('nav:home'); await act('sleep-toggle'); await act('breast:R'); ok(!(await text('#snack')).includes('Check'), 'feeding while asleep is normal');
     eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('.live.feed').count(), 1);

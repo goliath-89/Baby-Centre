@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.18.4 · 2 December 2026
+
+- **Units and boy/girl are set once, by you.** Bottle units (ml or oz) are now a setting of the shared log, not of each phone. The main phone sets them once and the partner's phone uses the same, showing "Set by the owner" under Settings. Changing units on the main phone changes both phones. The partner's phone is no longer asked boy or girl for the growth charts; percentiles appear once the main phone has set it.
+- **Burp after any feed, any time.** Tap a breast or bottle feed in the Timeline. Its sheet now has **Burp after this feed**, showing whether a burp was logged, with **Burp now** (starts the timer) and **+ Add burp time** (a past burp starting when the feed ended, with start and end you can change). Skipping the burp card now says where to find it.
+- **More: even spacing** between every menu row.
+
 ## 1.18.3 · 2 December 2026
 
 - **Exact values on every chart.** Hover with a mouse, or press and hold or slide a finger along any chart, and a small box shows the exact value for that day, night or week. It works on Insights cards and detail pages, bedtime, the sleep pattern, the feeding charts and growth measurements, like the Last 24 hours bar on Home. Each value says what it covers ("Night of Thu, Nov 26", "Week of 2 – 8 Nov (a day on average)", "Today so far") and the aim or guide where there is one. A slide never opens the card; a tap still does.

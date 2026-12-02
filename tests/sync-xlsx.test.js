@@ -197,3 +197,19 @@ test('Excel: vaccinations import to KKM doses, optional and custom vaccines; car
   const bad = C.fromSheets(await C.xlsxRead(C.xlsxWrite([{ name: 'Vaccinations', rows: [H8, ['2026-11-05', 'BCG', 'Single dose', null, null, null, null, null], ['2026-11-06', 'BCG', 'Single dose', null, null, null, null, null], ['2027-06-01', 'MMR', 'Dose 1', null, null, null, null, null], ['2026-11-01', null, null, null, null, null, null, null]] }])), s, NOW);
   assert.equal(bad.errors.length, 3, bad.errors.join(' | '));
 });
+
+test('shared bottle units: the owner sets them once, the partner inherits them, newest wins, older phones ignore them', () => {
+  const owner = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Mia', dob: '2026-09-01', u: 1 }, events: [], settings: { units: 'ml' } } });
+  const partner = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Mia', dob: '2026-09-01', u: 1 }, events: [], settings: { units: 'ml' } } });
+  assert.equal(owner.shared, null);
+  const dirty = edit(owner, 1000, s => { s.shared = { units: 'oz' }; });
+  assert.deepEqual(dirty, ['cfg']); assert.equal(owner.shared.u, 1000);
+  assert.ok(C.syncKeys(owner).includes('cfg')); assert.deepEqual(C.record(owner, 'cfg'), { units: 'oz', u: 1000 });
+  assert.equal(C.mergeAll(partner, { cfg: C.record(owner, 'cfg') }), 1); assert.equal(partner.shared.units, 'oz');
+  assert.equal(C.mergeAll(partner, { cfg: { units: 'ml', u: 500 } }), 0, 'an older change loses'); assert.equal(partner.shared.units, 'oz');
+  assert.equal(C.mergeAll(partner, { cfg: { units: 'cups', u: 2000 } }), 0, 'bad values ignored');
+  assert.deepEqual(C.needPush(owner, {}), ['baby', 'cfg']);
+  // unchanged units keep their stamp; a backup round trip keeps them
+  assert.deepEqual(edit(owner, 3000, s => { s.events.push({ id: 'x', type: 'diaper', kind: 'wet', start: '2026-11-01T10:00:00.000Z' }); }), ['e_x']); assert.equal(owner.shared.u, 1000);
+  const back = C.migrate({ schemaVersion: C.SCHEMA, data: JSON.parse(JSON.stringify(owner)) }); assert.deepEqual(back.shared, { units: 'oz', u: 1000 });
+});
