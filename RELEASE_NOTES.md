@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.18.7 · 3 December 2026
+
+- **Both phones stay on the same version.** Each phone now records its version on the shared log. If your partner's phone is still running an older version (for example the page was left open, or the installed app cached it), it shows **"Update available · Reload"** on Home and More. One tap loads the latest, so both phones look and work the same.
+- **See the version at a glance** at the bottom of More, for example "Baby Centre 1.18.7 · up to date on this log".
+
 ## 1.18.6 · 2 December 2026
 
 - **Growth in the indigo design.**

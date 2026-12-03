@@ -193,6 +193,7 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - Case- and accent-insensitive; every word must match; words match from their start, falling back to matching anywhere when that finds nothing. Results are grouped by section, newest first (up to 100), with the matching words highlighted; tapping one opens that entry. The last query is kept while the app is open.
 
 ### 5.8 Share with partner (v1.1)
+- v1.18.7: each phone records its app version on the log; a phone running an older version is offered a one-tap reload, so both phones match.
 - v1.18.4: bottle units are a shared setting of the log (record `cfg`), set on the main phone and inherited by the partner, who sees them read-only. Boy/girl is set only on the main phone; the partner is never asked.
 **What the user gets.** Both phones hold the same log: entries, running timers, milestones and the baby profile. A feed started on one phone shows as a live timer on the other and can be switched or stopped from either. Units and appearance stay per phone.
 

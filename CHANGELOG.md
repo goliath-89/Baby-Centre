@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.7] - 2026-12-03
+
+### Added
+- Shared record `app` ({ver, u}; `state.appv`): each phone writes its `VERSION` when it is newer than the one on the log; merging never lets an older version replace a newer one (`Core.verCmp`). A phone behind it shows `#update-banner` (Home, More) with `app-reload` (service worker update, then reload); More shows `#app-ver`. Older versions ignore the record.
+
 ## [1.18.6] - 2026-12-02
 
 ### Changed

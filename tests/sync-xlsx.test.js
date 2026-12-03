@@ -213,3 +213,12 @@ test('shared bottle units: the owner sets them once, the partner inherits them, 
   assert.deepEqual(edit(owner, 3000, s => { s.events.push({ id: 'x', type: 'diaper', kind: 'wet', start: '2026-11-01T10:00:00.000Z' }); }), ['e_x']); assert.equal(owner.shared.u, 1000);
   const back = C.migrate({ schemaVersion: C.SCHEMA, data: JSON.parse(JSON.stringify(owner)) }); assert.deepEqual(back.shared, { units: 'oz', u: 1000 });
 });
+
+test('app version record: newest version wins, an older version never overwrites a newer one', () => {
+  const a = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Mia', dob: '2026-09-01', u: 1 }, events: [] } }), b = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Mia', dob: '2026-09-01', u: 1 }, events: [] } });
+  assert.deepEqual(edit(a, 1000, s => { s.appv = { ver: '1.18.7' }; }), ['app']); assert.deepEqual(C.record(a, 'app'), { ver: '1.18.7', u: 1000 });
+  assert.equal(C.mergeAll(b, { app: C.record(a, 'app') }), 1); assert.equal(b.appv.ver, '1.18.7');
+  assert.equal(C.mergeAll(b, { app: { ver: '1.18.6', u: 5000 } }), 0, 'an older version with a later stamp does not win');
+  assert.equal(C.mergeAll(b, { app: { ver: '1.19.0', u: 6000 } }), 1); assert.equal(b.appv.ver, '1.19.0');
+  assert.equal(C.mergeAll(b, { app: { ver: 'x', u: 9000 } }), 0); assert.ok(C.verCmp('1.10.0', '1.9.9') > 0);
+});

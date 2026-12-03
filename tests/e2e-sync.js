@@ -268,6 +268,15 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     const before = JSON.stringify(mock.docs); await CV.act('diaper-open'); await CV.act('diaper:wet'); await CV.page.waitForSelector('#sync-banner'); ok((await CV.text('#sync-banner')).includes('cannot save'));
     eq(JSON.stringify(mock.docs), before, 'store untouched'); await CA.page.waitForTimeout(500); eq(await CA.rows(), 2);
   });
+  await step('hosted page: each phone records its version on the log; a phone on an older version is offered a reload', async () => {
+    await CA.until(v => (JSON.parse(localStorage.getItem('babycentre.v1')).data.appv || {}).ver === v, await CA.page.evaluate(() => document.documentElement.outerHTML.match(/VERSION = '([\d.]+)'/)[1]), 6000);
+    await CA.page.click('[data-action="nav:more"]'); ok((await CA.text('#app-ver')).includes('up to date on this log'), await CA.text('#app-ver')); eq(await CA.page.locator('#update-banner').count(), 0);
+    const cur = mock.docs.meta, rec = { ver: '9.9.9', u: Date.now() + 60000 };
+    await fetch(URL + 'cdb', { method: 'POST', body: JSON.stringify({ op: 'update', id: 'meta', fields: { app: typeof cur.baby === 'string' ? JSON.stringify(rec) : rec }, level: 'interact', uid: 'u_a' }) });
+    await CB.page.click('[data-action="nav:home"]'); await CB.page.waitForSelector('#update-banner', { timeout: 6000 }); ok((await CB.text('#update-banner')).includes('version 9.9.9'), await CB.text('#update-banner'));
+    await CB.page.click('[data-action="nav:more"]'); ok((await CB.text('#app-ver')).includes('update available')); eq(await CB.page.locator('#update-banner [data-action="app-reload"]').count(), 1);
+    await CB.page.click('[data-action="app-reload"]'); await CB.page.waitForLoadState('load'); await CB.page.waitForSelector('#view');
+  });
   await step('no console errors on any phone', async () => { eq(errors.join(' | '), ''); });
   await browser.close(); mock.server.closeAllConnections(); mock.server.close(); fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`\n${passed} passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);
