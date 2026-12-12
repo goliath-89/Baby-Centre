@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.18.8 · 12 December 2026
+
+- **Fixed: "What this means" and percentiles missing on the partner's phone.** If the partner's phone first received the baby's profile on a version from before the growth charts, it kept the profile without boy or girl. Later versions never filled it in, because the profile itself hadn't changed since. The phone now fills in anything its copy is missing, so percentiles and the green "What this means" card appear on both phones. Nothing needs re-entering.
+
 ## 1.18.7 · 3 December 2026
 
 - **Both phones stay on the same version.** Each phone now records its version on the shared log. If your partner's phone is still running an older version (for example the page was left open, or the installed app cached it), it shows **"Update available · Reload"** on Home and More. One tap loads the latest, so both phones look and work the same.

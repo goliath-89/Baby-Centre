@@ -222,3 +222,16 @@ test('app version record: newest version wins, an older version never overwrites
   assert.equal(C.mergeAll(b, { app: { ver: '1.19.0', u: 6000 } }), 1); assert.equal(b.appv.ver, '1.19.0');
   assert.equal(C.mergeAll(b, { app: { ver: 'x', u: 9000 } }), 0); assert.ok(C.verCmp('1.10.0', '1.9.9') > 0);
 });
+
+test('a profile merged by an older version without the sex field is filled in later, without a new change', () => {
+  const partner = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Zavian', dob: '2026-09-21', u: 1795564775166 }, events: [] } });
+  const remote = { baby: { name: 'Zavian', dob: '2026-09-21', photo: '', sex: 'm', u: 1795564775166 } };
+  assert.equal(C.mergeAll(partner, remote), 1); assert.equal(partner.baby.sex, 'm'); assert.equal(partner.baby.u, 1795564775166, 'stamp unchanged');
+  assert.deepEqual(C.needPush(partner, remote), [], 'nothing to send back');
+  assert.equal(C.mergeAll(partner, remote), 0, 'second pass changes nothing');
+  const g = [{ id: 'g1', type: 'growth', start: '2026-11-25T02:00:00.000Z', wt: 5.02 }];
+  assert.ok(!C.growthReport(g, partner.baby, new Date('2026-12-12').getTime()).needSex, 'percentiles and "What this means" can show');
+  // a phone that has its own sex keeps it on a matching stamp
+  const other = C.migrate({ schemaVersion: C.SCHEMA, data: { baby: { name: 'Zavian', dob: '2026-09-21', sex: 'f', u: 5 }, events: [] } });
+  assert.equal(C.mergeAll(other, { baby: { name: 'Zavian', dob: '2026-09-21', sex: 'm', u: 5 } }), 0); assert.equal(other.baby.sex, 'f');
+});

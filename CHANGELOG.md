@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.8] - 2026-12-12
+
+### Fixed
+- `mergeAll`: on a matching profile stamp, fill in `sex` (and a valid `photo`) that the local copy lacks. Phones that merged the profile with a version older than the field kept it without, and equal stamps never merged again, so the partner saw "needs boy or girl" and no "What this means". Covered by a unit test and a two-phone test that fails without the fix.
+
 ## [1.18.7] - 2026-12-03
 
 ### Added

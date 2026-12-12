@@ -268,6 +268,19 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     const before = JSON.stringify(mock.docs); await CV.act('diaper-open'); await CV.act('diaper:wet'); await CV.page.waitForSelector('#sync-banner'); ok((await CV.text('#sync-banner')).includes('cannot save'));
     eq(JSON.stringify(mock.docs), before, 'store untouched'); await CA.page.waitForTimeout(500); eq(await CA.rows(), 2);
   });
+  await step('hosted page: a partner whose saved profile lost boy/girl (left by an older version, same stamp) gets it back and sees "What this means"', async () => {
+    await CA.page.click('[data-action="nav:more"]'); await CA.page.click('[data-action="sub:growth"]'); await CA.page.click('[data-action="gsex:m"]');
+    await CB.until(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.baby.sex === 'm', null, 6000);
+    await CB.page.click('[data-action="nav:more"]'); await CB.page.click('[data-action="sub:growth"]'); await CB.page.click('[data-action="growth-new"]'); await CB.page.fill('#f-gwt', '5.0'); await CB.page.click('[data-action="growth-save"]');
+    await CB.page.waitForSelector('#g-meaning'); // the normal case
+    // what an older version left behind: the same change stamp, but no sex
+    await CB.page.evaluate(() => { const d = JSON.parse(localStorage.getItem('babycentre.v1')); delete d.data.baby.sex; localStorage.setItem('babycentre.v1', JSON.stringify(d)); });
+    await CB.page.reload(); await CB.until(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.baby.sex === 'm', null, 6000);
+    await CB.page.click('[data-action="nav:more"]'); await CB.page.click('[data-action="sub:growth"]');
+    eq(await CB.page.locator('#g-meaning').count(), 1, '"What this means" shows on the partner'); eq(await CB.page.locator('#g-wait, #g-sex').count(), 0, 'no boy/girl note or question');
+    ok(/percentile/.test(await CB.text('#g-pct')), await CB.text('#g-pct'));
+    await CB.page.click('[data-action="nav:home"]'); await CA.page.click('[data-action="nav:home"]');
+  });
   await step('hosted page: each phone records its version on the log; a phone on an older version is offered a reload', async () => {
     await CA.until(v => (JSON.parse(localStorage.getItem('babycentre.v1')).data.appv || {}).ver === v, await CA.page.evaluate(() => document.documentElement.outerHTML.match(/VERSION = '([\d.]+)'/)[1]), 6000);
     await CA.page.click('[data-action="nav:more"]'); ok((await CA.text('#app-ver')).includes('up to date on this log'), await CA.text('#app-ver')); eq(await CA.page.locator('#update-banner').count(), 0);
