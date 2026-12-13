@@ -5,7 +5,10 @@ process.env.TZ = TZ;
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const cp = require('child_process');
 const { start, fakeClaude } = require('./mock-backends');
 const ROOT = path.join(__dirname, '..'), TAG = process.argv[2] || 'v1.17.1';
-const OLD = cp.execFileSync('git', ['show', TAG + ':index.html'], { cwd: ROOT, maxBuffer: 1 << 26 });
+// the release's tag if this checkout has it, else the release commit ("vX.Y.Z: ..."), since tags may not be pushed
+const REF = (() => { try { cp.execFileSync('git', ['rev-parse', '-q', '--verify', TAG + '^{commit}'], { cwd: ROOT, stdio: 'ignore' }); return TAG; } catch (e) { return cp.execFileSync('git', ['log', '--format=%H', '-n', '1', '--grep', '^' + TAG.replace(/\./g, '\\.') + ':'], { cwd: ROOT }).toString().trim(); } })();
+if (!REF) throw new Error('Cannot find ' + TAG + ' in git history');
+const OLD = cp.execFileSync('git', ['show', REF + ':index.html'], { cwd: ROOT, maxBuffer: 1 << 26 });
 const mock = start((q, r) => { const u = q.url.split(/[?#]/)[0]; if (u === '/old.html') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(OLD); } const f = path.join(ROOT, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); r.end(d); } }); });
 let passed = 0; const fails = [];
 async function step(name, fn) { try { await fn(); passed++; console.log('  ok  ' + name); } catch (e) { fails.push(name); console.log('  FAIL ' + name + '\n       ' + String(e.message).split('\n').slice(0, 5).join(' / ')); } }

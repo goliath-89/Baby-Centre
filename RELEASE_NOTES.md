@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.18.9 · 13 December 2026
+
+- **Every running timer looks the same.** Feed, bottle and sleep timers now match the burp timer: the icon, the title, then the flashing live dot. The dot dims while a feed is paused.
+
 ## 1.18.8 · 12 December 2026
 
 - **Fixed: "What this means" and percentiles missing on the partner's phone.** If the partner's phone first received the baby's profile on a version from before the growth charts, it kept the profile without boy or girl. Later versions never filled it in, because the profile itself hadn't changed since. The phone now fills in anything its copy is missing, so percentiles and the green "What this means" card appear on both phones. Nothing needs re-entering.

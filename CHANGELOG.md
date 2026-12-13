@@ -2,6 +2,12 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.9] - 2026-12-13
+
+### Changed
+- Running feed, bottle and sleep cards: icon, title, then the live dot in `.lt` (as the burp card), instead of the dot at the far left.
+- `tests/e2e-mixed.js` finds the older release by its tag or, when tags are not in the checkout, by its release commit message.
+
 ## [1.18.8] - 2026-12-12
 
 ### Fixed
