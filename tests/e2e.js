@@ -173,13 +173,13 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.locator('#view .row', { hasText: '110 ml' }).first().click(); await act('delete'); eq(await rows(), 2);
   });
   await step('sleep timer survives a reload, then saves', async () => {
-    await act('sleep-toggle'); eq(await page.locator('.live.sleep').count(), 1);
+    await act('sleep-toggle'); eq(await page.locator('#sleep-run').count(), 1);
     const outline = sel => page.evaluate(s => getComputedStyle(document.querySelector(s)).boxShadow, sel);
-    ok(/inset/.test(await outline('.live.sleep')), 'running sleep card has an outline');
+    ok(/inset/.test(await outline('#sleep-run')), 'running sleep card has an outline');
     await act('breast:L'); ok(/inset/.test(await outline('.live.feed')), 'running feed card has an outline'); await act('undo'); eq(await page.locator('.live.feed').count(), 0);
     await page.reload();
-    eq(await page.locator('.live.sleep').count(), 1); eq(await text('#top h1'), 'Mia <b>'); ok((await text('#stat-sleep')).startsWith('Asleep'));
-    await act('sleep-toggle'); eq(await page.locator('.live.sleep').count(), 0); eq(await rows(), 3); ok((await text('#stat-sleep')).startsWith('Awake'));
+    eq(await page.locator('#sleep-run').count(), 1); eq(await text('#top h1'), 'Mia <b>'); ok((await text('#stat-sleep')).startsWith('Asleep'));
+    await act('sleep-toggle'); eq(await page.locator('#sleep-run').count(), 0); eq(await rows(), 3); ok((await text('#stat-sleep')).startsWith('Awake'));
   });
   await step('nappy: two taps, undo removes it', async () => {
     await act('diaper-open'); await act('diaper:both'); eq(await rows(), 4); ok((await text('.stat.diaper')).includes('1 today'));
@@ -437,7 +437,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     ok(await page.evaluate(() => { const r = document.querySelector('#burp-run').getBoundingClientRect(), s = document.querySelector('.stat.feed').getBoundingClientRect(); return r.bottom <= s.top && !document.querySelector('.status #burp-run'); }), 'running: at the top above the tiles'); ok(await page.locator('[data-action="burp-stop"] svg rect').count() === 1, 'stop icon');
     await page.waitForTimeout(2200); ok(/0:0[1-9]/.test(await text('#burp-run .t')), 'timer runs'); await shot('13-burping'); await noOverflow('burp banner');
     eq(await page.locator('#burp-run [data-action="burp-stop"] svg rect').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"] svg').count(), 1, 'sleep icon button beside Stop');
-    await act('burp-stop'); ok(/Burp saved · .*(next nap in about|nap window is open|nap is due)/.test(await text('#snack')), await text('#snack')); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 0, 'Stop does not start sleep');
+    await act('burp-stop'); ok(/Burp saved · .*(next nap in about|nap window is open|nap is due)/.test(await text('#snack')), await text('#snack')); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('#sleep-run').count(), 0, 'Stop does not start sleep');
     let ev = (await stored()).events; eq(ev.length, n0 + 2); const bp = ev.find(e => e.type === 'burp'); ok(bp.end && new Date(bp.end) - new Date(bp.start) >= 2000);
     ok((await text('#view')).includes('Upright'), 'burp shows in the timeline'); ok(/Next nap in|Nap window open|Past the usual|Sweet spot/.test(await text('.stat.sleep')), await text('.stat.sleep'));
     eq(await page.locator('#burp-offer').count(), 0, 'not offered twice for the same feed');
@@ -445,23 +445,23 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('breast:L'); await page.waitForTimeout(1100); await act('feed-stop'); ok(/Breastfeed finished just now · L 0m · R 0m/.test(await text('#burp-offer')), await text('#burp-offer'));
     await act('burp-skip'); eq(await page.locator('#burp-offer').count(), 0, 'skipped'); eq((await stored()).events.length, n0 + 3, 'skip saves nothing');
     // Fell asleep: goes straight to sleep without a burp
-    await act('bottle-open'); await act('save-bottle'); await act('burp-asleep'); eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('#burp-offer').count(), 0); eq(await page.locator('.stat.sleep.on').count(), 1, 'sleep tile lights up');
-    eq((await stored()).events.filter(e => e.type === 'burp').length, 1, 'no burp saved'); await act('undo'); eq(await page.locator('.live.sleep').count(), 0, 'undo'); eq(await page.locator('#burp-offer').count(), 0, 'still dismissed for that feed');
+    await act('bottle-open'); await act('save-bottle'); await act('burp-asleep'); eq(await page.locator('#sleep-run').count(), 1); eq(await page.locator('#burp-offer').count(), 0); eq(await page.locator('.stat.sleep.on').count(), 1, 'sleep tile lights up');
+    eq((await stored()).events.filter(e => e.type === 'burp').length, 1, 'no burp saved'); await act('undo'); eq(await page.locator('#sleep-run').count(), 0, 'undo'); eq(await page.locator('#burp-offer').count(), 0, 'still dismissed for that feed');
     // offered after a feed even while asleep, without Fell asleep
     await act('sleep-toggle'); await act('breast:L'); eq(await page.locator('.stat.feed.on').count(), 1, 'feed tile lights up'); await page.waitForTimeout(1100); await act('feed-stop'); eq(await page.locator('#burp-offer').count(), 1, 'offered after a feed even while asleep'); eq(await page.locator('#burp-offer [data-action="burp-asleep"]').count(), 0, 'no Fell asleep while asleep'); await page.click('#burp-offer [data-action="burp-start"]');
     eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"]').count(), 0, 'no Asleep button when sleep is already running'); await shot('15-burp-asleep');
-    await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 1, 'running sleep untouched');
+    await act('burp-stop'); eq(await page.locator('#sleep-run').count(), 1, 'running sleep untouched');
     for (const name of ['Burp', 'Breast']) { await page.locator('#view .row', { hasText: name }).first().click(); await act('delete'); } await act('sleep-toggle'); await page.locator('#view .row', { hasText: 'Sleep' }).first().click(); await act('delete');
     // Asleep button: starts the sleep timer and leaves the burp timer running; one undo reverses it
     await act('bottle-open'); await act('save-bottle'); await act('burp-start'); await page.waitForTimeout(1100); await act('burp-sleep'); ok((await text('#snack')).includes('Sleep started · burp timer still running'), await text('#snack'));
-    eq(await page.locator('#burp-run').count(), 1, 'burp keeps running'); eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"]').count(), 0, 'Asleep hidden once asleep');
-    await act('undo'); eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('.live.sleep').count(), 0); await act('burp-sleep'); await shot('14-asleep');
-    await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 1, 'stopping the burp leaves sleep running'); await act('sleep-toggle');
+    eq(await page.locator('#burp-run').count(), 1, 'burp keeps running'); eq(await page.locator('#sleep-run').count(), 1); eq(await page.locator('#burp-run [data-action="burp-sleep"]').count(), 0, 'Asleep hidden once asleep');
+    await act('undo'); eq(await page.locator('#burp-run').count(), 1); eq(await page.locator('#sleep-run').count(), 0); await act('burp-sleep'); await shot('14-asleep');
+    await act('burp-stop'); eq(await page.locator('#sleep-run').count(), 1, 'stopping the burp leaves sleep running'); await act('sleep-toggle');
   });
   await step('burp timer during a paused feed: resuming the feed ends the burp and does not start sleep', async () => {
     await act('breast:L'); eq(await page.locator('#burp-offer').count(), 0); await act('feed-pause'); ok((await text('#burp-offer')).includes('Feed paused')); eq(await page.locator('#burp-offer [data-action="burp-asleep"]').count(), 0);
-    await act('burp-start'); await page.waitForTimeout(1100); await act('feed-resume'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 0);
-    await act('feed-pause'); await act('burp-start'); await act('burp-stop'); eq(await page.locator('.live.sleep').count(), 0, 'feed still paused, so no sleep'); eq(await page.locator('.live.feed').count(), 1);
+    await act('burp-start'); await page.waitForTimeout(1100); await act('feed-resume'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('#sleep-run').count(), 0);
+    await act('feed-pause'); await act('burp-start'); await act('burp-stop'); eq(await page.locator('#sleep-run').count(), 0, 'feed still paused, so no sleep'); eq(await page.locator('.live.feed').count(), 1);
     await act('feed-stop'); eq((await stored()).events.filter(e => e.type === 'burp').length, 4);
     await act('nav:trends'); await act('day-toggle'); ok((await page.locator('#day-svg').innerHTML()).includes('var(--mile)'), 'burps drawn on the day timeline'); await act('nav:home');
     await page.locator('#view .row', { hasText: 'Burp' }).first().click(); ok((await text('.sheet h3')).toLowerCase().includes('burp')); await act('save-edit');
@@ -484,12 +484,12 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   });
   await step('timers overlap: feeding or burping while asleep; nothing is cancelled; warnings point out odd combinations', async () => {
     await act('nav:home'); await act('sleep-toggle'); await act('breast:R'); ok(!(await text('#snack')).includes('Check'), 'feeding while asleep is normal');
-    eq(await page.locator('.live.sleep').count(), 1); eq(await page.locator('.live.feed').count(), 1);
+    eq(await page.locator('#sleep-run').count(), 1); eq(await page.locator('.live.feed').count(), 1);
     eq(await page.locator('#burp-offer').count(), 0, 'no burp offer while the feed runs'); await act('feed-pause'); await act('burp-start'); eq(await page.locator('.live.feed').count(), 1, 'feed not cancelled'); eq(await page.locator('#burp-run').count(), 1);
-    await act('feed-resume'); ok((await text('#snack')).includes('burp timer stopped'), 'resuming a feed says it stopped the burp'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('.live.sleep').count(), 1, 'sleep untouched by feed changes');
+    await act('feed-resume'); ok((await text('#snack')).includes('burp timer stopped'), 'resuming a feed says it stopped the burp'); eq(await page.locator('#burp-run').count(), 0); eq(await page.locator('#sleep-run').count(), 1, 'sleep untouched by feed changes');
     await act('feed-stop'); await act('burp-start'); await act('sleep-toggle'); eq(await page.locator('#burp-run').count(), 1, 'waking keeps the burp running'); await act('sleep-toggle');
     ok((await text('#snack')).includes('burp timer still running'), 'falling asleep while burping'); eq(await page.locator('#burp-run').count(), 1);
-    await act('tummy-start'); ok((await text('#snack')).includes('Check: the sleep timer is running'), await text('#snack')); eq(await page.locator('#tummy.on').count(), 1, 'tummy not blocked'); eq(await page.locator('.live.sleep').count(), 1);
+    await act('tummy-start'); ok((await text('#snack')).includes('Check: the sleep timer is running'), await text('#snack')); eq(await page.locator('#tummy.on').count(), 1, 'tummy not blocked'); eq(await page.locator('#sleep-run').count(), 1);
     await act('tummy-stop'); await act('burp-stop'); await shot('21-overlap');
     // a sleep timer left running for hours is pointed out when logging something else
     await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('babycentre.v1')); d.data.events.forEach(e => { if (e.type === 'sleep' && !e.end) e.start = new Date(Date.now() - 7 * 36e5).toISOString(); }); localStorage.setItem('babycentre.v1', JSON.stringify(d)); }); await page.reload();
@@ -542,7 +542,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     m = mins(await text('.live.feed .t')); ok(m >= 4.9 && m < 6.1, 'a later start shortens the clock: ' + await text('.live.feed .t'));
     const runId = (await stored()).events.find(x => x.kind === 'breast' && !x.end).id; await act('feed-stop'); const f = (await stored()).events.find(x => x.id === runId); ok(Math.abs(f.lsec + f.rsec - 300) < 70, 'saved feed length matches: ' + (f.lsec + f.rsec));
     await act('sleep-toggle'); await page.locator('#view .row', { hasText: 'Asleep now' }).first().click(); await page.fill('#f-start', inp(Date.now() - 10 * 60000)); await act('save-edit');
-    m = mins(await text('.live.sleep .t')); ok(m >= 9.9 && m < 11.1, 'sleep clock follows: ' + await text('.live.sleep .t')); await act('sleep-toggle');
+    m = mins(await text('#sleep-run .t')); ok(m >= 9.9 && m < 11.1, 'sleep clock follows: ' + await text('#sleep-run .t')); await act('sleep-toggle');
     await page.locator('#view .row', { hasText: 'Sleep' }).first().click(); await act('delete'); await page.locator(`[data-action="edit:${runId}"]`).click(); await act('delete');
   });
   await step('unreadable saved data is kept aside, not destroyed', async () => {

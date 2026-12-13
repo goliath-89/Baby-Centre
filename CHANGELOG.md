@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.18.10] - 2026-12-13
+
+### Changed
+- Home: the running sleep card is merged into the Sleep tile (`#sleep-run`: lit, live dot, timer, "Asleep since", Woke up). The tile remains a link to all sleeps; the separate `.live.sleep` card is removed.
+
 ## [1.18.9] - 2026-12-13
 
 ### Changed

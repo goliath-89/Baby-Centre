@@ -67,8 +67,8 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
     await A.go('home'); await A.act('diaper-open'); await A.act('diaper:wet'); await B.untilRows(2, 3000); ok((await B.text('.stat.diaper')).includes('1 today'));
   });
   await step('live timers are shared: sleep started on B shows on A, and A can end it', async () => {
-    await B.act('sleep-toggle'); await A.page.waitForSelector('.live.sleep', { timeout: 3000 }); await A.act('sleep-toggle');
-    await B.until(() => !document.querySelector('.live.sleep'), null, 3000); await B.untilRows(3); ok((await B.stored()).events.find(e => e.type === 'sleep').end);
+    await B.act('sleep-toggle'); await A.page.waitForSelector('#sleep-run', { timeout: 3000 }); await A.act('sleep-toggle');
+    await B.until(() => !document.querySelector('#sleep-run'), null, 3000); await B.untilRows(3); ok((await B.stored()).events.find(e => e.type === 'sleep').end);
   });
   await step('breast feed started on A, switched on B, finished on A', async () => {
     await A.act('breast:L'); await B.page.waitForSelector('.live.feed', { timeout: 3000 }); await B.page.waitForTimeout(1100); await B.act('breast:R');
@@ -235,9 +235,9 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     await pg.waitForFunction(() => document.querySelectorAll('#view .row').length === 1, null, { timeout: 6000 }); await ctx.close();
   });
   await step('hosted page: changes flow both ways and survive a reload', async () => {
-    await CB.act('sleep-toggle'); await CA.go('home'); await CA.page.waitForSelector('.live.sleep', { timeout: 3000 }); await CA.act('diaper-open'); await CA.act('diaper:wet'); await CB.untilRows(3, 3000);
+    await CB.act('sleep-toggle'); await CA.go('home'); await CA.page.waitForSelector('#sleep-run', { timeout: 3000 }); await CA.act('diaper-open'); await CA.act('diaper:wet'); await CB.untilRows(3, 3000);
     await CA.page.locator('#view .row', { hasText: 'Nappy' }).click(); await CA.act('delete'); await CB.untilRows(2, 3000);
-    await CB.page.reload(); await CB.untilRows(2); await CA.act('sleep-toggle'); await CB.until(() => !document.querySelector('.live.sleep'), null, 4000);
+    await CB.page.reload(); await CB.untilRows(2); await CA.act('sleep-toggle'); await CB.until(() => !document.querySelector('#sleep-run'), null, 4000);
   });
   await step('hosted page: vaccine doses and card photos sync; each photo is stored in its own document, under the size limit', async () => {
     const vax = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:vax"]'); };

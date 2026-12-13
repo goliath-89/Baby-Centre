@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.18.10 · 13 December 2026
+
+- **One sleep card instead of two.** The separate "Asleep" timer card at the top of Home is gone. While Zavian sleeps, the Sleep tile lights up with the flashing live dot, the running timer, "Asleep since 8:20 AM" and a **Woke up** button. Otherwise the tile shows awake time and the next nap, as before. Tap the tile to see all sleeps.
+
 ## 1.18.9 · 13 December 2026
 
 - **Every running timer looks the same.** Feed, bottle and sleep timers now match the burp timer: the icon, the title, then the flashing live dot. The dot dims while a feed is paused.

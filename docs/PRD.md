@@ -75,6 +75,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Consistency checks append "Check: …" to the confirmation, never change data: sleep running over 6 hours or an unpaused feed over 2 hours when logging something else; tummy time while asleep or while feeding; sleep or a feed started during tummy time; burp started while a feed is running unpaused.
 
 ### 5.3 Sleep
+- v1.18.10: no separate running-sleep card; while asleep the Sleep tile shows the live dot, running timer, "Asleep since" and Woke up.
 - One tap starts, one tap ends. A running sleep survives closing the app.
 - Prediction: last wake time plus the typical awake window for the age (for example 60–90 minutes at 1–3 months).
 
