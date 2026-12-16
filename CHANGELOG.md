@@ -2,6 +2,14 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.19.3] - 2026-12-16
+
+### Fixed
+- `forecast`: the last night block ends at the wake-up when the morning feed comes after it (was `morn - 5`, past the wake-up). Planned night feeds are kept before the morning feed and the wake-up.
+
+### Added
+- Sleep in: `plan.wk` (0–180 min in 30-minute steps, for the morning of `plan.day`) shifts the wake-up and morning feed; − / + on the wake row (`#fc-wk`). Synced and kept in backups; 1.19.0–1.19.2 ignore the field.
+
 ## [1.19.2] - 2026-12-16
 
 ### Changed

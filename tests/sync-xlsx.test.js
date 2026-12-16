@@ -239,16 +239,18 @@ test('a profile merged by an older version without the sex field is filled in la
 test('night-feed plan (1.19): shared between phones, newest wins, kept in backups, bad values refused', () => {
   const a = phone(), b = phone();
   assert.deepEqual([...edit(a, 1000, s => { s.plan = { nf: 1, fs: 0, day: '' }; })], ['plan']);
-  sync(a, b); assert.deepEqual({ ...b.plan }, { nf: 1, fs: 0, day: '', u: 1000 });
+  sync(a, b); assert.deepEqual({ ...b.plan }, { nf: 1, fs: 0, wk: 0, day: '', u: 1000 });
   edit(b, 2000, s => { s.plan = { nf: 1, fs: 60, day: '2026-11-12' }; }); sync(a, b);
-  assert.deepEqual({ ...a.plan }, { nf: 1, fs: 60, day: '2026-11-12', u: 2000 });
+  assert.deepEqual({ ...a.plan }, { nf: 1, fs: 60, wk: 0, day: '2026-11-12', u: 2000 });
   assert.equal(C.mergeAll(a, { plan: { nf: 3, fs: 0, day: '', u: 1500 } }), 0, 'an older change loses');
   assert.deepEqual([...edit(a, 3000, s => { s.plan.u = 2000; })], [], 'no change, no record');
   [{ nf: 7, fs: 0, u: 9e3 }, { nf: 1, fs: 45, day: '2026-11-12', u: 9e3 }, { nf: 1, fs: 30, u: 9e3 }, { nf: 'x', fs: 0, u: 9e3 }].forEach(bad => assert.equal(C.mergeAll(a, { plan: bad }), 0, JSON.stringify(bad)));
   assert.equal(C.mergeAll(a, { plan: { nf: null, fs: 0, day: '', u: 9e3 } }), 1); assert.equal(a.plan.nf, null);
   assert.ok(C.syncKeys(a).includes('plan')); assert.deepEqual(C.needPush(a, { plan: { u: 9e3 } }), C.needPush(a, { plan: { u: 9e3 } }).filter(k => k !== 'plan'));
-  const back = C.migrate({ schemaVersion: C.SCHEMA, data: clone(a) }); assert.deepEqual({ ...back.plan }, { nf: null, fs: 0, day: '', u: 9e3 });
+  const back = C.migrate({ schemaVersion: C.SCHEMA, data: clone(a) }); assert.deepEqual({ ...back.plan }, { nf: null, fs: 0, wk: 0, day: '', u: 9e3 });
   assert.equal(C.migrate({ schemaVersion: C.SCHEMA, data: Object.assign(clone(a), { plan: { nf: 9 } }) }).plan, null);
+  edit(a, 9500, s => { s.plan = { nf: 2, fs: 0, wk: 30, day: '2026-11-12' }; }); sync(a, b); assert.deepEqual({ ...b.plan }, { nf: 2, fs: 0, wk: 30, day: '2026-11-12', u: 9500 }, 'sleep-in travels too');
+  assert.equal(C.migrate({ schemaVersion: C.SCHEMA, data: clone(b) }).plan.wk, 30);
   // a phone on an older version knows nothing of the record: it is left alone by the merge rules it does know
   const old = phone(); assert.equal(C.mergeAll(old, { zzz: { u: 5 } }), 0);
 });

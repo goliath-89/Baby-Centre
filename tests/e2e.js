@@ -52,7 +52,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('nav:home');
     ok(await page.evaluate(() => { const r = document.getElementById('rib').closest('section'), f = document.getElementById('fc'); return !!(r && f && (r.compareDocumentPosition(f) & 4) && r.nextElementSibling === f); }), 'forecast right after Last 24 hours');
     eq(await text('#fc .fch b'), 'Day ahead'); ok((await text('#fc .vtg [aria-pressed="true"]')).includes('now'), 'the automatic view is marked now');
-    const rowsOf = () => page.locator('#fc-rows .rr3 b').allInnerTexts(), timeFirst = r => /^\d{1,2}:\d\d\s?[AP]M(–\d{1,2}:\d\d\s?[AP]M)? – Next /i.test(r);
+    const rowsOf = () => page.locator('#fc-rows .rr3 > span > b').allInnerTexts(), timeFirst = r => /^\d{1,2}:\d\d\s?[AP]M(–\d{1,2}:\d\d\s?[AP]M)? – Next /i.test(r);
     let r = await rowsOf(); eq(r.length, 2, 'collapsed to two rows'); ok(r.every(timeFirst), r.join(' | ')); ok(await page.locator('#fc-rows .ci svg').count() === 2, 'an icon per row');
     await act('fc-exp'); r = await rowsOf(); ok(r.length >= 3 && r.every(timeFirst), r.join(' | ')); ok(r.some(x => / – Next bedtime$/.test(x)), 'bedtime row');
     const nf0 = +(await text('#fc-nf .stp b')); ok(nf0 >= 1, 'learned night feeds');
@@ -62,6 +62,10 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const pl = (await stored()).plan; eq(pl.fs, 30); eq(pl.day, await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
     await act('fc-fs:-1'); eq(await text('#fc-fs .fsv'), '0'); eq((await stored()).plan.fs, 0);
     await act('fc-view:night'); eq(await text('#fc .fch b'), 'Night ahead'); ok((await text('#fc .find')).startsWith('Tonight: bedtime about'), await text('#fc .find')); r = await rowsOf(); ok(r[0].includes('Next bedtime') && r.every(timeFirst), r.join(' | '));
+    const wakeT = async () => (await page.locator('#fc-rows .t-sun .tm').innerText()).trim(), w0 = await wakeT(); eq(await text('#fc-wk .fsv'), '0');
+    await act('fc-wk:1'); eq(await text('#fc-wk .fsv'), '+30m'); ok((await wakeT()) !== w0, 'wake-up moved'); eq((await stored()).plan.wk, 30); ok((await text('#fc-rows .t-sun small')).includes('30m later than usual'));
+    ok(await page.evaluate(() => { const zz = [...document.querySelectorAll('#fc-rows .t-zz .tm')].map(e => e.textContent); return zz.length === 1; }), 'one long stretch row');
+    await act('fc-wk:-1'); eq(await text('#fc-wk .fsv'), '0'); eq(await wakeT(), w0); eq((await stored()).plan.wk, 0);
     await act('fc-view:day'); eq(await text('#fc .fch b'), 'Day ahead');
     await noOverflow('forecast card'); await shot('03-forecast');
     await page.click('#fc .more'); eq(await text('#top h1'), 'Day ahead'); eq(await page.evaluate(() => location.hash), '#ahead');

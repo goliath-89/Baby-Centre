@@ -364,3 +364,15 @@ test('forecast: still up after his usual bedtime, bedtime is due shortly rather 
   const now = r.at(0, 20, 20), f = C.forecast(r.ev, FDOB, now, null);
   assert.equal(f.night, false); assert.ok(f.bed > now && f.bed <= now + 15 * M, 'bedtime due within 15 min'); assert.ok(f.feeds.every(t => t > f.bed + H));
 });
+test('forecast: the last stretch ends at the wake-up when the morning feed comes after waking; sleeping in moves the morning', () => {
+  const ev = [], at = (d, h, m) => new Date(2026, 11, 16 + d, h, m).getTime(); let n = 0;
+  const S = (a, b) => ev.push({ id: 'w' + n++, type: 'sleep', start: iso(a), end: b ? iso(b) : null }), Fd = a => ev.push({ id: 'w' + n++, type: 'feed', kind: 'bottle', ml: 120, start: iso(a), end: iso(a + 10 * M) });
+  for (let d = -21; d < 0; d++) { S(at(d - 1, 20, 0), at(d, 0, 0)); Fd(at(d, 0, 5)); S(at(d, 0, 25), at(d, 4, 0)); Fd(at(d, 4, 5)); S(at(d, 4, 25), at(d, 7, 50)); Fd(at(d, 8, 15)); [[9, 30], [12, 30], [15, 30]].forEach(x => S(at(d, x[0], x[1]), at(d, x[0], x[1]) + 60 * M)); [[11, 0], [14, 0], [17, 0], [19, 30]].forEach(x => Fd(at(d, x[0], x[1]))); }
+  S(at(-1, 20, 0), at(0, 0, 0)); Fd(at(0, 0, 5)); S(at(0, 0, 25), at(0, 4, 0)); Fd(at(0, 4, 5)); S(at(0, 6, 2), null);
+  let f = C.forecast(ev, FDOB, at(0, 6, 30), null), last = f.events.filter(e => e.k === 'night' && e.a < f.wake).pop();
+  assert.equal(clk(f.wake), 7 * 60 + 50); assert.equal(last.b, f.wake, 'no stretch past the wake-up'); assert.ok(f.morn > f.wake);
+  f = C.forecast(ev, FDOB, at(0, 6, 30), { nf: null, fs: 0, wk: 60, day: '2026-12-15' }); last = f.events.filter(e => e.k === 'night' && e.a < f.wake).pop();
+  assert.equal(f.wk, 60); assert.equal(clk(f.wake), 8 * 60 + 50); assert.equal(last.b, f.wake); assert.equal(clk(f.morn), 9 * 60 + 15);
+  assert.equal(C.forecast(ev, FDOB, at(0, 6, 30), { nf: null, fs: 0, wk: 60, day: '2026-12-14' }).wk, 0, 'sleeping in is for that morning only');
+  assert.ok(C.okPlan({ nf: null, fs: 0, wk: 90, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 45, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 210, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 30 }));
+});

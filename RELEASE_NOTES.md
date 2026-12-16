@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.19.3 · 16 December 2026
+
+- **The long stretch ends when he wakes.** If his morning feed usually comes after he wakes, the last stretch used to run on to the feed (for example to 8:10 AM with a wake-up at 7:50 AM). It now ends at the predicted wake-up, and the morning feed follows it.
+- **Sleep in.** The "Next wake-up for the day" row has a small − / +: each + adds 30 minutes (up to 3 hours) for that morning, and the long stretch, morning feed and tomorrow's naps move with it. It shows on your partner's phone too.
+
 ## 1.19.2 · 16 December 2026
 
 - **Shorter burp card.** Like the feed card, the running burp timer now sits at the top right, on the "Burping" line, at the same size.
