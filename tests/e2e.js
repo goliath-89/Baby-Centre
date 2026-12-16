@@ -48,6 +48,28 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     eq(await page.locator('#view .sec', { hasText: 'Today so far' }).count(), 0); eq(await page.locator('#rib').count(), 1); ok((await text('#rib-read')).includes('Slide a finger'));
     await page.click('[data-action="nav:more"]'); eq(await page.locator('#view .hub .bi').count(), 6, 'big tinted icons'); await noOverflow('more'); await act('nav:home');
   });
+  await step('forecast card (1.19): after Last 24 hours, two time-first rows, details with the night-feed planner, Day/Night switch, Day ahead page', async () => {
+    await act('nav:home');
+    ok(await page.evaluate(() => { const r = document.getElementById('rib').closest('section'), f = document.getElementById('fc'); return !!(r && f && (r.compareDocumentPosition(f) & 4) && r.nextElementSibling === f); }), 'forecast right after Last 24 hours');
+    eq(await text('#fc .fch b'), 'Day ahead'); ok((await text('#fc .vtg [aria-pressed="true"]')).includes('now'), 'the automatic view is marked now');
+    const rowsOf = () => page.locator('#fc-rows .rr3 b').allInnerTexts(), timeFirst = r => /^\d{1,2}:\d\d\s?[AP]M(–\d{1,2}:\d\d\s?[AP]M)? – Next /i.test(r);
+    let r = await rowsOf(); eq(r.length, 2, 'collapsed to two rows'); ok(r.every(timeFirst), r.join(' | ')); ok(await page.locator('#fc-rows .ci svg').count() === 2, 'an icon per row');
+    await act('fc-exp'); r = await rowsOf(); ok(r.length >= 3 && r.every(timeFirst), r.join(' | ')); ok(r.some(x => / – Next bedtime$/.test(x)), 'bedtime row');
+    const nf0 = +(await text('#fc-nf .stp b')); ok(nf0 >= 1, 'learned night feeds');
+    await act('fc-nf:-1'); eq(+(await text('#fc-nf .stp b')), nf0 - 1); eq((await stored()).plan.nf, nf0 - 1);
+    await act('fc-nf:1'); eq(+(await text('#fc-nf .stp b')), nf0); eq((await stored()).plan.nf, null, 'back to his usual');
+    const first0 = await text('#fc-fs small'); await act('fc-fs:1'); eq(await text('#fc-fs .fsv'), '+30m'); ok((await text('#fc-fs small')) !== first0, 'first feed moved');
+    const pl = (await stored()).plan; eq(pl.fs, 30); eq(pl.day, await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
+    await act('fc-fs:-1'); eq(await text('#fc-fs .fsv'), '0'); eq((await stored()).plan.fs, 0);
+    await act('fc-view:night'); eq(await text('#fc .fch b'), 'Night ahead'); ok((await text('#fc .find')).startsWith('Tonight: bedtime about'), await text('#fc .find')); r = await rowsOf(); ok(r[0].includes('Next bedtime') && r.every(timeFirst), r.join(' | '));
+    await act('fc-view:day'); eq(await text('#fc .fch b'), 'Day ahead');
+    await noOverflow('forecast card'); await shot('03-forecast');
+    await page.click('#fc .more'); eq(await text('#top h1'), 'Day ahead'); eq(await page.evaluate(() => location.hash), '#ahead');
+    ok(await page.locator('#fc-plan .pr').count() > 4, 'hour by hour'); ok(await page.locator('#fc-sum svg.chart .tipz').count() === 48, 'slide to read'); ok(await page.locator('#fc-act').count() && await page.locator('#fc-track').count(), 'activity windows and track record');
+    ok((await text('#fc-act')).includes('Avoiding 11 AM–4 PM heat')); await act('fc-heat'); ok((await text('#fc-act')).includes('Not avoiding')); await act('fc-heat');
+    ok(await page.locator('#nav [aria-current="page"][data-action="nav:home"]').count() === 1, 'Home stays lit in the menu'); await noOverflow('Day ahead'); await shot('04-day-ahead');
+    await page.click('#top .back'); eq(await text('#top h1'), 'Sample baby'); await act('fc-exp');
+  });
   await step('insights: week, month and since birth; a written summary; cards with a finding, chip and chart, worth-a-look first; detail pages; day timeline minimised', async () => {
     await act('nav:trends'); ok((await text('#ins-summary')).startsWith('This week in brief'), await text('#ins-summary')); ok(await page.locator('#ins-summary li').count() >= 1);
     const cards = await page.locator('#ins-cards > .icard').evaluateAll(b => b.map(x => x.id)); eq(cards.slice().sort().join(), 'icard-bed,icard-cry,icard-feeds,icard-growth,icard-pat,icard-sleep,icard-tummy,icard-wet', 'eight cards');

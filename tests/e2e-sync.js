@@ -84,6 +84,17 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
     await B.go('milestones'); await B.act('ms:m0a'); await A.go('milestones'); await A.until(() => document.querySelector('#ms-count')?.textContent === '1 of 12', null, 3000);
     await A.go('more'); await A.act('profile-open'); await A.page.fill('#f-name', 'Mia Rose'); await A.act('save-profile'); await B.go('home'); await B.until(() => document.querySelector('#top h1').textContent === 'Mia Rose', null, 3000);
   });
+  await step('forecast (1.19): night feeds planned on one phone show on the other, both ways', async () => {
+    await A.go('home'); await B.go('home'); await A.page.waitForSelector('#fc'); await B.page.waitForSelector('#fc');
+    await A.act('fc-exp'); await B.act('fc-exp');
+    const nfB = () => B.page.locator('#fc-nf .stp b').innerText(), nfA = () => A.page.locator('#fc-nf .stp b').innerText(), n0 = +(await nfA());
+    eq(+(await nfB()), n0, 'both phones start from the same plan');
+    await A.act(n0 < 4 ? 'fc-nf:1' : 'fc-nf:-1'); const n1 = +(await nfA()); ok(n1 !== n0);
+    await B.until(n => document.querySelector('#fc-nf .stp b') && +document.querySelector('#fc-nf .stp b').textContent === n, n1, 4000);
+    await B.act(n0 < 4 ? 'fc-nf:-1' : 'fc-nf:1'); await A.until(n => +document.querySelector('#fc-nf .stp b').textContent === n, n0, 4000);
+    eq((await A.stored()).plan.nf, null); eq((await B.stored()).plan.nf, null);
+    await A.act('fc-exp'); await B.act('fc-exp');
+  });
   await step('growth: the partner adds and edits measurements; the owner sets boy or girl; both phones see the same', async () => {
     const sub = async (P, v) => { await P.page.click('[data-action="nav:more"]'); if (v) await P.page.click('[data-action="sub:growth"]'); };
     await sub(B, 1); eq(await B.page.locator('#g-sex').count(), 0, 'partner is not asked boy or girl'); ok((await B.text('#g-wait')).includes('main phone')); eq(await B.page.locator('[data-action^="gsex:"]').count(), 0);
@@ -238,6 +249,15 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     await CB.act('sleep-toggle'); await CA.go('home'); await CA.page.waitForSelector('#sleep-run', { timeout: 3000 }); await CA.act('diaper-open'); await CA.act('diaper:wet'); await CB.untilRows(3, 3000);
     await CA.page.locator('#view .row', { hasText: 'Nappy' }).click(); await CA.act('delete'); await CB.untilRows(2, 3000);
     await CB.page.reload(); await CB.untilRows(2); await CA.act('sleep-toggle'); await CB.until(() => !document.querySelector('#sleep-run'), null, 4000);
+  });
+  await step('hosted page (1.19): the night-feed plan travels between phones; older phones ignore it', async () => {
+    await CA.go('home'); const n = await CA.rows(); await CA.act('bottle-open'); await CA.act('save-bottle'); await CB.go('home'); await CB.untilRows(n + 1, 4000);
+    await CA.page.waitForSelector('#fc'); await CB.page.waitForSelector('#fc'); await CA.act('fc-exp'); await CB.act('fc-exp');
+    const n0 = +(await CA.page.locator('#fc-nf .stp b').innerText()); await CA.act(n0 < 4 ? 'fc-nf:1' : 'fc-nf:-1'); const n1 = +(await CA.page.locator('#fc-nf .stp b').innerText());
+    await CB.until(v => document.querySelector('#fc-nf .stp b') && +document.querySelector('#fc-nf .stp b').textContent === v, n1, 4000);
+    await CB.act(n0 < 4 ? 'fc-nf:-1' : 'fc-nf:1'); await CA.until(v => +document.querySelector('#fc-nf .stp b').textContent === v, n0, 4000);
+    await CA.act('fc-exp'); await CB.act('fc-exp');
+    await CA.page.locator('#view .row', { hasText: 'Bottle' }).first().click(); await CA.act('delete'); await CB.untilRows(n, 4000);
   });
   await step('hosted page: vaccine doses and card photos sync; each photo is stored in its own document, under the size limit', async () => {
     const vax = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:vax"]'); };

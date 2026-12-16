@@ -51,6 +51,14 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await N.go('home'); await N.page.locator('#view .row', { hasText: 'Nappy' }).first().click(); await N.act('delete'); await same(9);
     await O.go('home'); await O.page.locator('#view .row', { hasText: 'Tummy' }).first().click(); await O.act('delete'); await same(8);
   });
+  await step('forecast (1.19): the new phone plans night feeds; the old phone carries on and never wipes the plan', async () => {
+    await N.go('home'); await N.page.waitForSelector('#fc'); await N.act('fc-exp'); const n0 = +(await N.page.locator('#fc-nf .stp b').innerText());
+    await N.act(n0 < 4 ? 'fc-nf:1' : 'fc-nf:-1'); const n1 = +(await N.page.locator('#fc-nf .stp b').innerText());
+    await O.go('home'); await O.act('diaper-open'); await O.act('diaper:wet'); await same(9);
+    await O.page.reload(); await O.page.waitForSelector('#top h1'); await O.go('home'); await O.act('diaper-open'); await O.act('diaper:dirty'); await same(10);
+    await N.page.reload(); await N.page.waitForSelector('#fc'); await N.act('fc-exp'); eq(+(await N.page.locator('#fc-nf .stp b').innerText()), n1, 'plan kept after the old phone wrote');
+    eq((await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.plan.nf)), n1);
+  });
   eq(errors.length, 0, 'console errors: ' + errors.join(' | ')); console.log(errors.length ? '  FAIL console errors: ' + errors.join(' | ') : '  ok  no console errors on either phone');
   console.log('\n' + passed + ' passed, ' + fails.length + ' failed'); await browser.close(); mock.server.close(); process.exit(fails.length || errors.length ? 1 : 0);
 })();

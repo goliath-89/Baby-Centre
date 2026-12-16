@@ -2,6 +2,15 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.19.0] - 2026-12-16
+
+### Added
+- Core: `nightLog`, `nightPattern` (bedtime, wake-up, night feeds and their times, morning feed from the last 30 nights), `nightFeeds`/`fsRange`/`clampFS` (planned feeds; first feed shifted in 30-minute steps within 2-hour limits), `forecast` (day and night events, ± ranges, activity windows with the 11 AM–4 PM heat rule, rough under 7 logged days), `sleepRhythm`, `trackRecord`, `okPlan`.
+- Home: forecast card `#fc` (option C "Up next") after Last 24 hours: Day ahead / Night ahead with an automatic view marked "now" and a switch; two rows collapsed, all rows plus the night-feed planner (`#fc-nf`, `#fc-fs`) expanded.
+- Day ahead page (`#ahead`): forecast bar with tooltips, hour-by-hour plan, activity windows (heat rule per phone, `settings.fcHeat`), 30-day rhythm, 7-day track record.
+- Sync: a `plan` record `{ nf, fs, day, u }` shared by both phones (newest wins, kept in backups). Older versions ignore the key and never overwrite it (hosted transport writes fields).
+- Tests: 6 forecast unit tests, a plan sync/backup test, an e2e forecast step, two-phone and hosted plan steps, and a mixed-version step proving v1.17.1 leaves the plan intact.
+
 ## [1.18.10] - 2026-12-13
 
 ### Changed

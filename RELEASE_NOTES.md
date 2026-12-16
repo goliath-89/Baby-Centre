@@ -1,5 +1,15 @@
 # Release notes
 
+## 1.19.0 · 16 December 2026
+
+- **Wake and feed forecast on Home**, right after "Last 24 hours" (that card is unchanged).
+  - By day it reads **Day ahead**: the next nap, activity window, feed and bedtime, each with the time first, for example "3:20 PM – Next nap", an icon and a countdown.
+  - From bedtime it becomes **Night ahead** on its own: the next feed, the long stretch (a good time for you to sleep) and the wake-up. A Day ahead / Night ahead switch lets you look at tonight from the day, or tomorrow from the night.
+  - It shows the next two things; **Show details** adds the rest and the night planner.
+- **Plan the night.** "Night feeds planned" has − and + (0 to 4). His usual times come from his own pattern; choose 1 and it recommends one feed midway through his sleep. "First night feed" moves the first feed 30 minutes at a time, so the first stretch gets longer or shorter, for tonight only. The plan is shared with your partner's phone.
+- **Day ahead page** (tap the card's title or "See it hour by hour"): the next 24 hours on a forecast bar you can slide along, every nap and feed with its ± range, **activity windows** (times he is likely awake and settled, for a walk, play or visitors, keeping out of the 11 AM–4 PM heat unless you change it), his 30-day rhythm, and how right the forecast has been over the last 7 days.
+- Learned from the last 30 days; with less than a week logged it is marked "Rough". Phones on older versions keep working and simply don't show the forecast.
+
 ## 1.18.10 · 13 December 2026
 
 - **One sleep card instead of two.** The separate "Asleep" timer card at the top of Home is gone. While Zavian sleeps, the Sleep tile lights up with the flashing live dot, the running timer, "Asleep since 8:20 AM" and a **Woke up** button. Otherwise the tile shows awake time and the next nap, as before. Tap the tile to see all sleeps.

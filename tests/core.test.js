@@ -303,3 +303,64 @@ test('tummy time aim follows age, and period stats give tummy minutes per logged
   const p = C.periodStats(ev, C.dayList(d0, 3), NOW);
   assert.strictEqual(p.fullDays, 3); assert.strictEqual(Math.round(p.tummy / M), 10);
 });
+
+// ---- wake and feed forecast (1.19) ----
+// Three weeks of a steady routine: bedtime 7:50 PM, night feeds 11:35 PM and 3:05 AM, morning feed 6:15 AM, up 6:55 AM,
+// naps 8:20, 11:00, 3:20 and 5:55, day feeds 9:35, 12:35, 5:10 and 7:20.
+function routine(days, endDay) {
+  const ev = [], at = (d, h, m) => new Date(2026, 11, 16 + d, h, m).getTime(); let n = 0;
+  const S = (a, b) => ev.push({ id: 'rs' + n++, type: 'sleep', start: iso(a), end: b ? iso(b) : null }), Fd = a => ev.push({ id: 'rf' + n++, type: 'feed', kind: 'bottle', ml: 120, start: iso(a), end: iso(a + 10 * M) });
+  for (let d = -days; d <= endDay; d++) {
+    S(at(d - 1, 19, 50), at(d - 1, 23, 30)); Fd(at(d - 1, 23, 35)); S(at(d - 1, 23, 55), at(d, 3, 0)); Fd(at(d, 3, 5)); S(at(d, 3, 25), at(d, 6, 10)); Fd(at(d, 6, 15)); S(at(d, 6, 35), at(d, 6, 55));
+    if (d === endDay) break;
+    [[8, 20, 70], [11, 0, 70], [15, 20, 70], [17, 55, 35]].forEach(x => S(at(d, x[0], x[1]), at(d, x[0], x[1]) + x[2] * M));
+    [[9, 35], [12, 35], [17, 10], [19, 20]].forEach(x => Fd(at(d, x[0], x[1])));
+  }
+  return { ev, at, S, Fd };
+}
+const FDOB = '2026-10-07', clk = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+test('forecast: learns his usual night (bedtime, wake-up, night feeds and when)', () => {
+  const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45));
+  assert.equal(p.bed, 470); assert.equal(p.wake, 1135); assert.equal(p.morn, 1095); assert.equal(p.nf, 2); assert.deepEqual([...p.times], [695, 905]); // 7:50 PM, 6:55 AM, 6:15 AM, 11:35 PM and 3:05 AM
+});
+test('forecast by day: naps, feeds and bedtime ahead, tonight planned, activity windows out of the midday heat', () => {
+  const r = routine(21, 0); [[8, 20, 70], [11, 0, 70]].forEach(x => r.S(r.at(0, x[0], x[1]), r.at(0, x[0], x[1]) + x[2] * M)); [[9, 35], [12, 35]].forEach(x => r.Fd(r.at(0, x[0], x[1])));
+  const now = r.at(0, 14, 45), f = C.forecast(r.ev, FDOB, now, null);
+  assert.equal(f.night, false); assert.equal(f.rough, false); assert.equal(clk(f.bed), 19 * 60 + 50); assert.equal(clk(f.wake), 6 * 60 + 55); assert.equal(clk(f.morn), 6 * 60 + 15);
+  assert.deepEqual(f.feeds.map(clk), [23 * 60 + 35, 3 * 60 + 5]); assert.equal(f.learned, true);
+  const nap = f.events.find(e => e.k === 'nap' && e.a > now); assert.ok(nap && nap.a < f.bed, 'a nap before bedtime');
+  assert.ok(f.events.every(e => e.a % (5 * M) === 0), 'times to the nearest 5 minutes');
+  assert.ok(f.windows.length && f.windows.every(w => { const a = new Date(w.a).getHours() + new Date(w.a).getMinutes() / 60, b = new Date(w.b).getHours() + new Date(w.b).getMinutes() / 60; return w.b - w.a >= 30 * M && w.b - w.a <= 60 * M && (b <= 11 || a >= 16); }), 'no window inside 11 AM–4 PM');
+  assert.ok(C.forecast(r.ev, FDOB, now, null, { heat: false }).windows.some(w => { const h = new Date(w.a).getHours(); return h >= 11 && h < 16; }), 'heat rule can be turned off');
+  assert.equal(C.forecast(r.ev.slice(-30), FDOB, now, null).rough, true, 'a few days of logs is a rough guess');
+});
+test('forecast by night: once bedtime sleep starts it is the night; planned feeds move the night', () => {
+  const r = routine(21, 0); r.S(r.at(0, 19, 52), null); const now = r.at(0, 22, 40);
+  let f = C.forecast(r.ev, FDOB, now, null); assert.equal(f.night, true); assert.deepEqual(f.feeds.map(clk), [23 * 60 + 35, 3 * 60 + 5]);
+  const blk = f.events.find(e => e.k === 'night' && e.now); assert.ok(blk && clk(blk.a) === 19 * 60 + 52, 'the sleep under way is the first stretch');
+  f = C.forecast(r.ev, FDOB, now, { nf: 1, fs: 0 }); assert.deepEqual(f.feeds.map(clk), [65]); assert.equal(f.learned, false); // one feed: midway, 1:05 AM
+  f = C.forecast(r.ev, FDOB, now, { nf: 0, fs: 0 }); assert.deepEqual([...f.feeds], []); assert.ok(!f.events.some(e => e.k === 'feed' && e.night));
+  f = C.forecast(r.ev, FDOB, now, { nf: 2, fs: 60, day: '2026-12-16' }); assert.deepEqual(f.feeds.map(clk), [35, 205]); assert.equal(f.fs, 60); // 12:35 AM, then 3:25 AM re-spaced
+  f = C.forecast(r.ev, FDOB, now, { nf: 2, fs: 60, day: '2026-12-15' }); assert.equal(f.fs, 0, 'a shifted first feed is for that night only');
+});
+test('forecast: a night feed wake stays the night; up for the day turns it to day', () => {
+  const r = routine(21, 0); r.S(r.at(0, 19, 52), r.at(0, 23, 30)); r.Fd(r.at(0, 23, 35)); r.S(r.at(0, 23, 55), r.at(1, 3, 0)); r.Fd(r.at(1, 3, 5));
+  assert.equal(C.forecast(r.ev, FDOB, r.at(1, 3, 20), null).night, true);
+  r.S(r.at(1, 3, 25), r.at(1, 6, 50)); r.Fd(r.at(1, 6, 55)); const f = C.forecast(r.ev, FDOB, r.at(1, 7, 20), null);
+  assert.equal(f.night, false); assert.ok(f.bed > r.at(1, 12, 0), 'next bedtime is tonight');
+});
+test('forecast: the first night feed moves in 30-minute steps, within safe limits', () => {
+  const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45));
+  assert.deepEqual([...C.fsRange(p, 2)], [-90, 150]); assert.equal(C.clampFS(p, 2, 40), 30); assert.equal(C.clampFS(p, 2, 999), 150); assert.equal(C.clampFS(p, 2, -999), -90); assert.equal(C.clampFS(p, 0, 60), 0);
+  assert.ok(C.okPlan({ nf: 2, fs: 30, day: '2026-12-16' })); assert.ok(!C.okPlan({ nf: 2, fs: 15, day: '2026-12-16' })); assert.ok(!C.okPlan({ nf: 5, fs: 0 })); assert.ok(C.okPlan({ nf: null, fs: 0 }));
+});
+test('forecast: rhythm and track record use only the past', () => {
+  const r = routine(21, 0), now = r.at(0, 14, 45), rh = C.sleepRhythm(r.ev, now);
+  assert.ok(rh.days >= 21); assert.ok(rh.v[2 * 2] > 0.9 && rh.v[2 * 13 + 1] < 0.1, 'asleep at 2 AM, awake at 1:30 PM');
+  const tr = C.trackRecord(r.ev, FDOB, now); assert.ok(tr.beds.length >= 5 && tr.beds.every(Boolean), 'a steady bedtime is predicted every night');
+});
+test('forecast: still up after his usual bedtime, bedtime is due shortly rather than in the past', () => {
+  const r = routine(21, 0); [[8, 20, 70], [11, 0, 70], [15, 20, 70], [17, 55, 35]].forEach(x => r.S(r.at(0, x[0], x[1]), r.at(0, x[0], x[1]) + x[2] * M));
+  const now = r.at(0, 20, 20), f = C.forecast(r.ev, FDOB, now, null);
+  assert.equal(f.night, false); assert.ok(f.bed > now && f.bed <= now + 15 * M, 'bedtime due within 15 min'); assert.ok(f.feeds.every(t => t > f.bed + H));
+});
