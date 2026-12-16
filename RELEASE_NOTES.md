@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.19.4 · 16 December 2026
+
+- **Fixed: "Time upright to burp?" coming back after burping.** If you burped him while the feed was paused, the offer came back after you stopped the burp timer, and again after you tapped Done. A burp in a pause now counts: the offer stays away for that pause and after Done. Pausing again later in the same feed still offers a burp, as before.
+
 ## 1.19.3 · 16 December 2026
 
 - **The long stretch ends when he wakes.** If his morning feed usually comes after he wakes, the last stretch used to run on to the feed (for example to 8:10 AM with a wake-up at 7:50 AM). It now ends at the predicted wake-up, and the morning feed follows it.

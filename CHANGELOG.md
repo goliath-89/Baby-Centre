@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.19.4] - 2026-12-16
+
+### Fixed
+- `burpDue`: while paused, a burp started since the pause (`af.paused`) counts; a feed finished while paused keeps `burpFrom` (the pause time), so a burp taken in that pause counts after Done. Before, only burps after the feed's end counted. New e2e step reproduces the bug (fails without the fix).
+
 ## [1.19.3] - 2026-12-16
 
 ### Fixed

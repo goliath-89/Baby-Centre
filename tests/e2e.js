@@ -504,6 +504,14 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.locator('#view .row', { hasText: 'Breast' }).first().click().catch(() => {}); if (await page.locator('.sheet').count()) { eq(await page.locator('#burp-for').count(), 1, 'breastfeeds too'); await act('sheet-close'); }
     await act('add-open'); eq(await page.locator('#burp-for').count(), 0, 'not on a new entry'); await act('sheet-close');
   });
+  await step('burp offer (1.19.4): a burp during a paused feed counts for that feed; the offer does not come back after Stop or Done', async () => {
+    await act('nav:home'); if (await page.locator('#burp-run').count()) await act('burp-stop');
+    await act('breast:L'); await page.waitForTimeout(1100); await act('feed-pause'); ok(await page.locator('#burp-offer').count() === 1, 'offered while paused');
+    await act('burp-start'); await page.waitForTimeout(1100); await act('burp-stop');
+    eq(await page.locator('#burp-offer').count(), 0, 'no offer again while still paused');
+    await act('feed-stop'); eq(await page.locator('#burp-offer').count(), 0, 'no offer after finishing the feed');
+    await page.reload(); eq(await page.locator('#burp-offer').count(), 0, 'nor after a reload');
+  });
   await step('More: menu rows evenly spaced', async () => {
     await page.click('[data-action="nav:more"]'); const rs = await page.locator('#view .hubs2 .hub').evaluateAll(b => b.map(x => x.getBoundingClientRect()).map(r => [r.top, r.bottom]));
     const gaps = rs.slice(1).map((r, i) => Math.round(r[0] - rs[i][1])); ok(gaps.every(g => g === gaps[0]), 'gaps ' + gaps); await act('nav:home');

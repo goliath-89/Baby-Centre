@@ -54,6 +54,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Prediction: median of the baby's recent feed-to-feed gaps (last 4 days, at least 3 gaps), otherwise a typical gap for the age.
 
 ### 5.2a Burp timer (v1.5)
+- v1.19.4: a burp taken while the feed is paused counts for that pause, and after Done when the feed was finished while paused; a later pause offers again.
 - v1.18.4: every breast or bottle feed's sheet has "Burp after this feed" with Burp now (timer) and + Add burp time (past burp from the feed's end), and shows the burp already logged.
 - Purpose: record burping or upright time after a feed, and hand over to sleep without another tap.
 - Offered on Home while a feed is paused, and for 30 minutes after the last milk feed ends, once per feed. Not offered while the baby is asleep.
