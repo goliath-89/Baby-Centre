@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.19.2 · 16 December 2026
+
+- **Shorter burp card.** Like the feed card, the running burp timer now sits at the top right, on the "Burping" line, at the same size.
+
 ## 1.19.1 · 16 December 2026
 
 - **Shorter feed card.** While feeding, the running timer now sits on the same line as "Feeding on the left" (same size), instead of a line of its own. The bottle timer card does the same.

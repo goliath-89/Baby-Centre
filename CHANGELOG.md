@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.19.2] - 2026-12-16
+
+### Changed
+- Running burp card `#burp-run`: the timer `.t` moves into a top row `.brt` with the title, top right (24 px unchanged); "Since…" and the buttons follow below.
+
 ## [1.19.1] - 2026-12-16
 
 ### Changed
