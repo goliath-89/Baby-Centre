@@ -45,6 +45,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 - Action tray floating above the tab bar: **Left** (← arrow), **Right** (→ arrow), **Bottle**, **Sleep**, **Nappy**. The side to offer next is tagged. The tray is a raised panel and each button has its own depth, so actions read as buttons and the flat bar beneath reads as navigation (v1.3).
 
 ### 5.2 Feeds
+- v1.19.1: the running feed and bottle cards show the timer on the title line ("Feeding on the left · 12:04").
 - Breast: tap L or R to start. Tap the other side to switch. Time per side is recorded.
 - Pause and resume (v1.3): Pause banks the time fed so far and stops the clock; Resume continues on the same side; Switch while paused resumes on the other side. The clock and the saved feed count feeding time only. A paused feed stays paused across app restarts and on the partner's phone.
 - Bottle: amount stepper pre-filled with the last amount, quick amounts, ml or oz.

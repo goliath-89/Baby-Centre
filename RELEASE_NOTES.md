@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.19.1 · 16 December 2026
+
+- **Shorter feed card.** While feeding, the running timer now sits on the same line as "Feeding on the left" (same size), instead of a line of its own. The bottle timer card does the same.
+
 ## 1.19.0 · 16 December 2026
 
 - **Wake and feed forecast on Home**, right after "Last 24 hours" (that card is unchanged).

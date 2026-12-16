@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.19.1] - 2026-12-16
+
+### Changed
+- Running breast-feed and bottle cards: the timer `.t` moves into a title row `.lrow` with `#feed-title` / `#bottle-title` (font size unchanged); "Since…" follows below. About 25 px shorter. Titles wrap rather than truncate on 320 px phones.
+
 ## [1.19.0] - 2026-12-16
 
 ### Added
