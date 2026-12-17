@@ -153,7 +153,7 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - Erase all data (two taps).
 - v1.9: More is a menu (Development tracker, Vaccinations, Settings). Settings holds the items above. Edits, deletes, restore and Stop sharing are confirmed with a list of what will change; simple toggles use Undo.
 
-### 5.7b Doctor's appointments (v1.11)
+### 5.7b Doctor's appointments (v1.11; inside Calendar from v1.20, see 5.7f)
 - More → Development tracker → Appointments. Each appointment has a date and time, reason, place, doctor, questions to ask (one per line) and notes on what was discussed. At least one of reason, place or doctor is needed. Dates run from birth to two years ahead.
 - **Calendar** (month grid, Monday first, dots on days with appointments, today ringed, tap a day to see its appointments and add one on that day) and **List** (upcoming soonest first, past newest first). A card shows the next appointment.
 - **Questions** opens the next appointment's questions; if there is none, a new appointment for tomorrow.
@@ -161,6 +161,28 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - **Copy visit summary**: plain text with the baby's age, when and where, reason, questions, latest growth with percentiles (up to the visit), daily averages for feeds, sleep and nappies over the complete days before the visit (or before today for an upcoming one), and notes. If the clipboard is blocked, the text is shown to select.
 - **Add measurements** from a past appointment opens the growth form dated on the visit.
 - Edits list what changed and ask first; deletes ask first with Undo. Partners can add, edit and delete. Synced, in backups and in the Excel sheet Appointments.
+
+### 5.7f Calendar (v1.20, replaces the Appointments page)
+More → Calendar (was Appointments). Everything above for appointments still applies; the page grows into one place for what is planned, what happened, and how old he is on any day.
+- **Three views:** Month, Agenda (upcoming and past, as the old List) and Look ahead.
+- **Age card** at the top: "Zavian is 15 weeks and 1 day · Today · 3 months old · day 106".
+- **Month grid:** Sunday is the first day. A week column at the left shows his **age in weeks** by default, with a switch to the **calendar week number** (Sunday weeks; week 1 holds 1 January); the choice is kept per phone. Today is circled; the selected day is filled; monthly birthdays and age milestones (100 days, each month, half-year, first birthday) have a pink ring.
+- **Hover, focus or press** a day: a floating tip and the line under the grid read "Zavian is 16 weeks and 1 day". On a week number: his age at the start and end of that week. Days before birth say so.
+- **Dots per day:** appointment, family date, vaccine (due in red, given in green), milestone (journal entry or development tracker tick), task.
+- **The selected day** lists, in order:
+  - appointments (as before) and family dates;
+  - vaccines due that day (from the KKM schedule, with Record) and doses given that day (green);
+  - tasks due that day with their state: done by whom and when, skipped, missed, or still due;
+  - milestones logged that day (journal and development tracker);
+  - on a monthly birthday, the **monthly photo**: this month's photo (or Add photo) beside last month's;
+  - for a past day or today, **the day from the log**: total sleep (and the longest stretch), milk feeds and bottle volume, wet and dirty nappies, tummy time, with "Open this day's timeline";
+  - **Around this age:** what many babies start doing in that week, from the development tracker items (each with a typical starting week), ticked ones marked; a guide, not a test;
+  - Add appointment and Add family date for that day.
+- **Family dates** (visits, travel, return to work, celebrations, other): a title, a category, a start date, an optional end date for several days, an optional time and a note. Shared with the partner's phone like appointments (stored as an appointment with kind "fam", so older versions show it as an appointment rather than losing it); edits ask first, deletes ask first with Undo; kept by the Excel import.
+- **Monthly birthday photo:** on the monthly birthday and the 3 days after, Home shows "Zavian is 4 months old today" with Add photo and last month's photo beside it, until a photo is added. Photos are saved as milestone-journal entries ("4 months old", with the photo), each in its own document in the shared store, so older versions keep them as journal entries. Up to 36.
+- **Look ahead:** "How old will he be on…" (any date: weeks and days, months, day count, week number) and "When will he be…" (100 days, 16 weeks, 4, 6, 9 and 18 months, 1 and 2 years: the date and how far off), then **Coming up**: appointments, family dates, vaccines due and age milestones with his age on each.
+- **Add to phone calendar** (.ics): from an appointment or family date (with a reminder an hour before, or at 9 AM the day before for all-day dates), and the whole **vaccine schedule** of doses not yet given (all-day, reminder the day before). The phone's own calendar then reminds you.
+- Unchanged: Home appointment reminder (appointments only, not family dates), Questions, Copy visit summary, Add measurements, Record vaccines from a visit.
 
 ### 5.7d Tasks (v1.13)
 - More → Tasks: repeatable or one-off jobs for the baby (bath, vitamin drops, sterilising, medicine, nail trim) with reminders on Home.

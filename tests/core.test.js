@@ -376,3 +376,19 @@ test('forecast: the last stretch ends at the wake-up when the morning feed comes
   assert.equal(C.forecast(ev, FDOB, at(0, 6, 30), { nf: null, fs: 0, wk: 60, day: '2026-12-14' }).wk, 0, 'sleeping in is for that morning only');
   assert.ok(C.okPlan({ nf: null, fs: 0, wk: 90, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 45, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 210, day: '2026-12-15' })); assert.ok(!C.okPlan({ nf: null, fs: 0, wk: 30 }));
 });
+
+test('calendar (1.20): age on a day, Sunday week numbers, age milestones, development guide, calendar files', () => {
+  const dob = '2026-09-02', at = (y, m, d) => new Date(y, m - 1, d, 15).getTime();
+  assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 12, 17))), 'Zavian is 15 weeks and 1 day'); assert.equal(C.ageOn(dob, at(2026, 12, 17)).m, 3);
+  assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 9, 2))), 'Zavian was born'); assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 9, 5))), 'Zavian is 3 days');
+  assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 8, 30))), 'Before Zavian was born'); assert.equal(C.ageWords('Z', C.ageOn(dob, at(2026, 9, 9))), 'Z is 1 week');
+  assert.equal(C.ageOn('2026-01-31', at(2026, 2, 28)).m, 1, 'end of a short month counts');
+  assert.equal(C.calWeek(at(2026, 12, 17)), 51); assert.equal(C.calWeek(at(2026, 12, 27)), 1, 'the week holding 1 January is week 1'); assert.equal(C.calWeek(at(2026, 1, 3)), 1); assert.equal(C.calWeek(at(2026, 1, 4)), 2);
+  const mk = C.ageMarks(dob, at(2026, 12, 1), at(2027, 9, 30)).map(x => new Date(x.t).getDate() + '/' + (new Date(x.t).getMonth() + 1) + ' ' + x.label);
+  assert.deepEqual(mk.slice(0, 3), ['2/12 3 months old', '11/12 100 days old', '2/1 4 months old']); assert.ok(mk.includes('2/3 Half-year · 6 months old') && mk.includes('2/9 First birthday'));
+  assert.equal(C.ageMarks(dob, at(2026, 9, 1), at(2026, 10, 3))[0].label, '1 month old');
+  const dv = C.devAround(15); assert.ok(dv.length && dv.every(x => x.w >= 13 && x.w <= 18)); assert.ok(Object.keys(C.DEV_WK).length === C.MS.length && C.MS.every(x => C.DEV_WK[x[0]] != null), 'every tracker item has a week');
+  const ics = C.icsDoc([{ uid: 'a1', start: new Date(2026, 11, 22, 9, 30).getTime(), title: 'Check-up, 3 months', where: 'Klinik; Bangsar', alarm: 60 }, { uid: 'f1', start: new Date(2026, 11, 24).getTime(), end: new Date(2026, 11, 26).getTime(), allDay: true, title: 'Trip', alarm: 900 }], NOW);
+  assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n')); assert.ok(ics.includes('DTSTART:20261222T093000') && ics.includes('SUMMARY:Check-up\\, 3 months') && ics.includes('LOCATION:Klinik\\; Bangsar') && ics.includes('TRIGGER:-PT60M'));
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20261224') && ics.includes('DTEND;VALUE=DATE:20261227'), 'all-day, end date inclusive'); assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
+});

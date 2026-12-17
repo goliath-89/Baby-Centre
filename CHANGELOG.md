@@ -2,7 +2,19 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
-## [1.19.4] - 2026-12-16
+## [1.20.0] - 2026-12-17
+
+### Added
+- Calendar (More → Calendar, sub `appts`, replaces the Appointments page): Month / Agenda / Look ahead; age card; Sunday-first grid with a week column (`settings.calWk`: `age` default, or `cal`), circled today, pink ring on age milestones, dots per kind; hover / focus / press tips (`#cal-tip`, `#cal-read`); day sections `#cal-fam`, `#cal-vax`, `#cal-tasks`, `#cal-ms`, `#cal-mark`, `#cal-log`, `#cal-dev`.
+- Family dates: `appt` events with `kind: 'fam'`, `cat`, optional `until` and `allDay`; excluded from `appts()` (Home reminder, next appointment, Questions). Form, confirmed edits, delete with Undo, search, Excel import keeps the fields.
+- Monthly photos: `moment` events with `photo` and `mp` (month), id `vcard_mp…` so the hosted store keeps each in its own document; Home banner `#mphoto-banner` on the day and 3 days after; journal thumbnails; Excel import keeps the photo.
+- Core: `ageOn`, `ageWords`, `calWeek` (Sunday weeks), `ageMarks`, `DEV_WK` (typical starting week per tracker item), `devAround`, `icsDoc`. Calendar files for appointments, family dates and the vaccine schedule.
+- Tests: Calendar unit tests and an Excel round trip; two e2e Calendar steps; local and hosted two-phone steps; a mixed-version step with v1.17.1.
+
+### Changed
+- The calendar starts on Sunday (was Monday). More shows "Calendar".
+
+ - 2026-12-16
 
 ### Fixed
 - `burpDue`: while paused, a burp started since the pause (`af.paused`) counts; a feed finished while paused keeps `burpFrom` (the pause time), so a burp taken in that pause counts after Done. Before, only burps after the feed's end counted. New e2e step reproduces the bug (fails without the fix).

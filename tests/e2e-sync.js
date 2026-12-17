@@ -127,6 +127,13 @@ const hasPy = (() => { try { cp.execSync('python3 -c "import openpyxl"', { stdio
   await step('units and appearance stay per phone', async () => {
     await A.act('units:oz'); await B.page.waitForTimeout(700); eq((await B.stored()).settings.units, 'ml'); await A.act('units:ml');
   });
+  await step('calendar (1.20): a family date added on one phone shows on the other', async () => {
+    const cal = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:appts"]'); await P.page.click('[data-action="aview:list"]'); };
+    await cal(B); await B.page.click('[data-action="fam-new"]'); await B.page.fill('#f-ftitle', 'Return to work'); await B.page.selectOption('#f-fcat', 'work'); await B.page.click('[data-action="fam-save"]');
+    await cal(A); await A.until(() => (document.querySelector('#cal-fam-up') || {}).textContent.includes('Return to work'), null, 4000);
+    await A.page.locator('#cal-fam-up .row').click(); await A.page.click('[data-action="fam-delete"]'); await A.page.click('#confirm-yes'); await B.until(() => document.querySelector('#cal-fam-up').textContent.includes('No family dates'), null, 4000);
+    await A.go('home'); await B.go('home');
+  });
   await step('offline: both phones keep logging, then merge when the connection returns', async () => {
     mock.goDown(); await A.go('home');
     await A.act('diaper-open'); await A.act('diaper:dirty'); await A.act('diaper-open'); await A.act('diaper:both'); await B.act('bottle-open'); await B.act('save-bottle');
@@ -269,6 +276,21 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     const pd = Object.keys(mock.docs).filter(k => /^p_vcard_/.test(k)); eq(pd.length, 3, Object.keys(mock.docs).join()); ok(pd.every(k => JSON.stringify(mock.docs[k]).length < 262144));
     await CB.page.click('#vax-cards .vcard'); await CB.page.click('[data-action="card-delete"]'); await CB.page.click('#confirm-yes'); await CA.until(() => document.querySelectorAll('#vax-cards img').length === 2, null, 4000);
     eq(await CA.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events.filter(e => e.type === 'vcard').length), 2);
+    await CA.go('home'); await CB.go('home');
+  });
+  await step('hosted page (1.20): Calendar family dates and monthly photos reach the other phone; a photo has its own document', async () => {
+    const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const cal = async P => { await P.page.click('[data-action="nav:more"]'); await P.page.click('[data-action="sub:appts"]'); };
+    await cal(CA); await CA.page.click('[data-action="fam-new"]'); await CA.page.fill('#f-ftitle', 'Trip to Penang'); await CA.page.selectOption('#f-fcat', 'travel'); await CA.page.click('[data-action="fam-save"]');
+    await cal(CB); await CB.page.click('[data-action="aview:list"]'); await CB.until(() => (document.querySelector('#cal-fam-up') || {}).textContent.includes('Trip to Penang'), null, 4000);
+    const dob = (await CA.stored()).baby.dob, m1 = new Date(dob + 'T12:00'); m1.setMonth(m1.getMonth() + 1);
+    const toDay = async (P, d) => { await P.page.click('[data-action="aview:cal"]'); for (let i = 0; i < 4 && !(await P.page.locator('[data-action="aday:' + ymd(d) + '"]').count()); i++) await P.page.click('[data-action="amonth:-1"]'); await P.page.click('[data-action="aday:' + ymd(d) + '"]'); };
+    await toDay(CA, m1); const [fc] = await Promise.all([CA.page.waitForEvent('filechooser'), CA.page.click('[data-action="mphoto-add:1"]')]); await fc.setFiles(require('path').join(__dirname, '..', 'icon-512.png')); await CA.page.waitForSelector('#cal-mark img');
+    await toDay(CB, m1); await CB.until(() => !!document.querySelector('#cal-mark img'), null, 6000);
+    const pd = Object.keys(mock.docs).filter(k => /^p_vcard_mp/.test(k)); eq(pd.length, 1, Object.keys(mock.docs).join()); ok(JSON.stringify(mock.docs[pd[0]]).length < 262144);
+    await CB.page.click('#cal-mark [data-action^="mphoto-del:"]'); await CB.page.click('#confirm-yes'); await CA.until(() => !document.querySelector('#cal-mark img'), null, 4000);
+    await CA.page.click('[data-action="aview:list"]'); await CA.page.locator('#cal-fam-up .row').click(); await CA.page.click('[data-action="fam-delete"]'); await CA.page.click('#confirm-yes');
+    await CB.page.click('[data-action="aview:list"]'); await CB.until(() => document.querySelector('#cal-fam-up').textContent.includes('No family dates'), null, 4000);
     await CA.go('home'); await CB.go('home');
   });
   await step('hosted page: a tick records the Claude account; the other phone shows their first name, your own phone shows You; nobody is asked for a name', async () => {

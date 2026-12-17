@@ -254,3 +254,14 @@ test('night-feed plan (1.19): shared between phones, newest wins, kept in backup
   // a phone on an older version knows nothing of the record: it is left alone by the merge rules it does know
   const old = phone(); assert.equal(C.mergeAll(old, { zzz: { u: 5 } }), 0);
 });
+
+test('calendar (1.20): family dates and monthly photos survive an Excel round trip and sync like any entry', async () => {
+  const a = phone(), b = phone(), pic = 'data:image/jpeg;base64,' + 'A'.repeat(4000);
+  edit(a, 1000, s => { s.events.push({ id: 'fam1', type: 'appt', kind: 'fam', cat: 'travel', reason: 'Trip to Penang', place: '', doctor: '', qs: '', note: '', start: iso(NOW + 5 * 24 * H), allDay: true, until: '2026-11-20' });
+    s.events.push({ id: 'vcard_mp1', type: 'moment', title: '1 month old', note: '', start: iso(NOW - 40 * 24 * H), photo: pic, mp: 1 }); });
+  sync(a, b); const f = b.events.find(e => e.id === 'fam1'), m = b.events.find(e => e.id === 'vcard_mp1');
+  assert.equal(f.kind, 'fam'); assert.equal(f.until, '2026-11-20'); assert.equal(m.photo, pic); assert.equal(m.mp, 1);
+  const r = C.fromSheets(await C.xlsxRead(C.xlsxWrite(C.toSheets(a))), a, NOW); assert.deepEqual(r.errors, []);
+  const f2 = r.next.events.find(e => e.id === 'fam1'), m2 = r.next.events.find(e => e.id === 'vcard_mp1');
+  assert.equal(f2.kind, 'fam'); assert.equal(f2.cat, 'travel'); assert.equal(f2.until, '2026-11-20'); assert.equal(m2.photo, pic, 'photo kept');
+});

@@ -59,6 +59,18 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await N.page.reload(); await N.page.waitForSelector('#fc'); await N.act('fc-exp'); eq(+(await N.page.locator('#fc-nf .stp b').innerText()), n1, 'plan kept after the old phone wrote');
     eq((await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.plan.nf)), n1);
   });
+  await step('calendar (1.20): a family date and a monthly photo from the new phone reach the old one as an appointment and a journal entry, and stay intact', async () => {
+    const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), n0 = await N.count();
+    await N.page.click('[data-action="nav:more"]'); await N.page.click('[data-action="sub:appts"]'); await N.page.click('[data-action="fam-new"]'); await N.page.fill('#f-ftitle', 'Grandma visits'); await N.page.click('[data-action="fam-save"]');
+    const dob = await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.baby.dob), m1 = new Date(dob + 'T12:00'); m1.setMonth(m1.getMonth() + 1);
+    for (let i = 0; i < 4 && !(await N.page.locator('[data-action="aday:' + ymd(m1) + '"]').count()); i++) await N.page.click('[data-action="amonth:-1"]'); await N.page.click('[data-action="aday:' + ymd(m1) + '"]');
+    const [fc] = await Promise.all([N.page.waitForEvent('filechooser'), N.page.click('[data-action="mphoto-add:1"]')]); await fc.setFiles(path.join(__dirname, '..', 'icon-512.png')); await N.page.waitForSelector('#cal-mark img');
+    await same(n0 + 2, 10000);
+    await O.page.click('[data-action="nav:more"]'); await O.page.click('[data-action="sub:dev"]'); await O.page.click('[data-action="sub:appts"]'); await O.page.click('[data-action="aview:list"]').catch(() => {}); const ov = await O.page.locator('#view').innerText(); ok(ov.includes('Grandma visits'), 'old phone lists it as an appointment: ' + ov.slice(0, 300));
+    await O.go('home'); await O.act('diaper-open'); await O.act('diaper:wet'); await same(n0 + 3);
+    const ev = await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events); const fam = ev.find(e => e.reason === 'Grandma visits'), mp = ev.find(e => e.mp === 1);
+    ok(fam && fam.kind === 'fam' && fam.allDay, 'still a family date'); ok(mp && mp.photo && mp.photo.length > 1000, 'photo kept'); ok(Object.keys(mock.docs).some(k => /^p_vcard_mp/.test(k)), 'photo in its own document');
+  });
   eq(errors.length, 0, 'console errors: ' + errors.join(' | ')); console.log(errors.length ? '  FAIL console errors: ' + errors.join(' | ') : '  ok  no console errors on either phone');
   console.log('\n' + passed + ' passed, ' + fails.length + ' failed'); await browser.close(); mock.server.close(); process.exit(fails.length || errors.length ? 1 : 0);
 })();

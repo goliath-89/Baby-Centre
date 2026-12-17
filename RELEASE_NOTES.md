@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.20.0 · 17 December 2026
+
+- **Appointments is now Calendar** (More → Calendar). Appointments work as before, with more around them.
+  - **Month:** Sunday is the first day, each week has a number at the left (his age in weeks, or switch to calendar weeks), and today is circled. Point at, or press, any day: "Zavian is 16 weeks and 1 day". A week number shows his age across that week. Dots mark appointments, family dates, vaccines due (red) and given (green), milestones and tasks; monthly birthdays get a pink ring.
+  - **Each day in full:** its appointments and family dates, vaccines due or given, tasks with who ticked them, milestones logged, a past day's sleep, feeds and nappies from the log (with a link to its timeline), and "Around 15 weeks": what many babies start doing about then, from the development tracker.
+  - **Family dates:** visits, travel, return to work and celebrations, over one day or several. Shared with your partner's phone.
+  - **Monthly birthday photo:** on each monthly birthday (and the 3 days after), Home reminds you to add his photo, with last month's beside it. The photos are saved in the milestone journal too.
+  - **Look ahead:** how old he will be on any date, when he reaches 100 days, 16 weeks, 4, 6, 9 or 18 months, 1 or 2 years, and what is coming up with his age on each.
+  - **Add to phone calendar:** download an appointment, a family date or the whole vaccine schedule as a calendar file, so your phone reminds you too.
+- Phones still on an older version show family dates as appointments and monthly photos as journal entries until they reload; nothing is lost.
+
 ## 1.19.4 · 16 December 2026
 
 - **Fixed: "Time upright to burp?" coming back after burping.** If you burped him while the feed was paused, the offer came back after you stopped the burp timer, and again after you tapped Done. A burp in a pause now counts: the offer stays away for that pause and after Done. Pausing again later in the same feed still offers a burp, as before.

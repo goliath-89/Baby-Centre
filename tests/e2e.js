@@ -151,7 +151,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('sheet-close'); await act('nav:home');
   });
   await step('More is a menu; Settings holds sharing, baby, preferences, Excel, backup and About, with a back arrow', async () => {
-    await page.click('[data-action="nav:more"]'); eq(await text('#top h1'), 'More'); eq(await page.locator('#view .hub').count(), 6); ok(/Tasks[\s\S]*Growth[\s\S]*Appointments[\s\S]*Vaccinations[\s\S]*Milestone journal[\s\S]*Settings/.test(await text('#view')), await text('#view')); eq(await page.locator('#view .srch[data-action="search-open"]').count(), 1, 'search bar');
+    await page.click('[data-action="nav:more"]'); eq(await text('#top h1'), 'More'); eq(await page.locator('#view .hub').count(), 6); ok(/Tasks[\s\S]*Growth[\s\S]*Calendar[\s\S]*Vaccinations[\s\S]*Milestone journal[\s\S]*Settings/.test(await text('#view')), await text('#view')); eq(await page.locator('#view .srch[data-action="search-open"]').count(), 1, 'search bar');
     await shot('25-more-menu'); await page.click('[data-action="sub:settings"]'); eq(await text('#top h1'), 'Settings'); ok(await page.evaluate(() => document.querySelector('#view section').id === 'share'));
     for (const s of ['Baby', 'Bottle units', 'Appearance', 'Excel', 'Backup', 'About']) ok(/* headings are upper-cased on screen */ (await text('#view')).toUpperCase().includes(s.toUpperCase()), s);
     await page.click('[data-action="sub:"]'); eq(await text('#top h1'), 'More'); await act('nav:home');
@@ -266,7 +266,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
   await step('appointments: calendar and list, questions, validation, Home reminder, confirmed edits, copyable visit summary, measurements from a visit, delete', async () => {
     const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const tom = new Date(Date.now() + 864e5), yst = new Date(Date.now() - 864e5);
-    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Appointments'); ok((await text('#appt-day')).includes('No appointments'));
+    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Calendar'); ok((await text('#appt-day')).includes('No appointments'));
     const m0 = await text('#cal-month'); await go('amonth:1'); ok(await text('#cal-month') !== m0, 'next month'); await go('amonth:-1'); eq(await text('#cal-month'), m0);
     await go('appt-qs'); ok((await text('#snack')).includes('Add it first')); eq(await page.inputValue('#f-aday'), ymd(tom)); eq(await page.evaluate(() => document.activeElement.id), 'f-aqs');
     await page.fill('#f-aqs', 'Fever after vaccines?\nHow much milk?'); await go('appt-save'); ok((await text('.sheet')).includes('reason, place or doctor'), 'needs a reason, place or doctor');
@@ -343,9 +343,61 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const ics = fs.readFileSync(await dl.path(), 'utf8'); ok(/BEGIN:VEVENT[\s\S]*RRULE:FREQ=DAILY;INTERVAL=2[\s\S]*BEGIN:VALARM/.test(ics), ics);
     await go('task-delete'); ok((await text('#confirm-lines')).includes('history')); await page.click('#confirm-yes'); ok(!(await text('#tasks-all')).includes('Bath time'));
     await go('sub:'); await go('sub:settings'); eq(await text('#me-name'), 'Not set', 'optional name, never asked for');
+    // Calendar (1.20): the task on its day, with its state and who ticked it
+    await go('sub:'); await go('sub:appts'); await go('aday:' + ymd(new Date())); ok(await page.locator('#cal-tasks .row').count() >= 1, 'tasks on the day'); ok(/Done|Skipped|Due|Not ticked|Missed|Postponed/.test(await text('#cal-tasks')), await text('#cal-tasks'));
     await page.click('#top .back'); await go('sub:tasks'); await go('ttab:all'); await page.locator('#tasks-all .row').first().click(); await go('task-delete'); await page.click('#confirm-yes');
     eq(await page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events.filter(e => e.type === 'task' || e.type === 'tlog').length), 0, 'tasks and their history removed');
     await noOverflow('tasks'); await go('nav:home'); eq(await page.locator('#task-card').count(), 0);
+  });
+  await step('calendar (1.20): Sunday first, week column (his age, or calendar weeks), today circled, age on hover, each day in full, family dates, phone calendar files, look ahead', async () => {
+    const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const st0 = await stored(), dob = st0.baby.dob, name = st0.baby.name, today = new Date(), ydst = new Date(Date.now() - 864e5);
+    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Calendar'); eq((await page.locator('#appt-cal .dow').allInnerTexts()).join(''), 'WkSMTWTFS', 'Sunday first, with the week column');
+    const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(dob + 'T00:00')) / 864e5), want = name + ' is ' + (Math.floor(days / 7) ? Math.floor(days / 7) + ' weeks' + (days % 7 ? ' and ' + (days % 7) + ' day' + (days % 7 === 1 ? '' : 's') : '') : days + ' days');
+    eq(await text('#cal-agecard b'), want); eq(await page.locator('#appt-cal .cd.today').getAttribute('data-age'), ymd(today), 'today circled');
+    await go('aday:' + ymd(new Date(Date.now() - 864e5))); ok((await page.locator('#appt-cal .cd.today .cn').evaluate(e => getComputedStyle(e).boxShadow)).includes('inset'), 'today has a ring when another day is picked'); await go('aday:' + ymd(today));
+    await page.locator('#appt-cal .cd.today').hover(); eq(await text('#cal-tip'), want, 'hover a day'); ok((await text('#cal-read')).includes(want));
+    const wk = await page.locator('#appt-cal .cwk').allInnerTexts(); ok(wk.some(x => x === String(Math.floor(days / 7)) || x === String(Math.floor(days / 7) - 1)), 'week column is his age by default: ' + wk.join(','));
+    await page.locator('#appt-cal .cwk').nth(1).hover(); ok(/ – /.test(await text('#cal-tip')), 'a week shows its age range: ' + await text('#cal-tip'));
+    await go('cal-wk:cal'); const cw = await page.locator('#appt-cal .cwk').allInnerTexts(); ok(cw.every(x => +x >= 1 && +x <= 53), cw.join(',')); eq((await stored()).settings.calWk, 'cal');
+    await page.reload(); await go('nav:more'); await go('sub:appts'); eq((await page.locator('#appt-cal .cwk').allInnerTexts()).join(), cw.join(), 'kept after reload'); await go('cal-wk:age');
+    // a past day from the log, and its timeline
+    await go('aday:' + ymd(ydst)); ok((await text('#cal-log')).includes('That day from the log'), await text('#cal-log')); ok(await page.locator('#cal-dev').count() === 1 && (await text('#cal-dev')).includes('Around'), 'development guide');
+    await go('aday:' + ymd(today)); ok((await text('#cal-log')).includes('Today so far'), await text('#cal-log')); await page.click('#cal-log [data-action^="cal-tl:"]'); ok((await text('#tl-when')).startsWith('Today'), 'opens the day on the timeline');
+    // family dates: add, show on the day, the agenda and search, not as an appointment on Home; edit asks first; delete with undo
+    await go('nav:more'); await go('sub:appts'); await go('aday:' + ymd(today)); await go('fam-new'); eq(await page.inputValue('#f-fday'), ymd(today));
+    await go('fam-save'); ok((await text('.sheet')).includes('Enter what'), 'needs a title'); await page.fill('#f-ftitle', 'Grandma visits'); await page.fill('#f-funtil', ymd(new Date(Date.now() + 2 * 864e5))); await go('fam-save'); ok((await text('#snack')).includes('Family date saved'));
+    ok((await text('#cal-fam')).includes('Grandma visits')); ok(await page.locator('#appt-cal .cd.today .k-fam').count() === 1, 'family dot');
+    const fe = (await stored()).events.find(e => e.reason === 'Grandma visits'); eq(fe.type, 'appt'); eq(fe.kind, 'fam'); eq(fe.allDay, true); eq(fe.until, ymd(new Date(Date.now() + 2 * 864e5)));
+    await page.locator('#cal-fam .row').click(); const [fd] = await Promise.all([page.waitForEvent('download'), go('fam-ics')]); const fics = fs.readFileSync(await fd.path(), 'utf8'); ok(/DTSTART;VALUE=DATE:/.test(fics) && fics.includes('SUMMARY:Grandma visits'), fics);
+    await page.fill('#f-ftitle', 'Grandma and Grandpa visit'); await go('fam-save'); ok((await text('#confirm-lines')).includes('What:')); await page.click('#confirm-yes'); ok((await text('#snack')).includes('updated'));
+    await go('aview:list'); ok((await text('#cal-fam-up')).includes('Grandma and Grandpa visit')); ok(!(await text('#appt-up')).includes('Grandma'), 'not listed as an appointment');
+    await go('nav:home'); eq(await page.locator('#appt-banner', { hasText: 'Grandma' }).count(), 0, 'no appointment reminder for a family date');
+    await go('nav:more'); await go('sub:appts'); await go('aview:list'); await page.locator('#cal-fam-up .row').click(); await go('fam-delete'); await page.click('#confirm-yes'); ok((await text('#cal-fam-up')).includes('No family dates')); await act('undo'); ok((await text('#cal-fam-up')).includes('Grandma'), 'undo');
+    // the vaccine schedule and an appointment to the phone calendar
+    const [vd] = await Promise.all([page.waitForEvent('download'), page.click('#view [data-action="vax-ics"]')]); const vics = fs.readFileSync(await vd.path(), 'utf8'); ok((vics.match(/BEGIN:VEVENT/g) || []).length >= 3 && vics.includes('BEGIN:VALARM'), 'vaccine schedule file');
+    await go('appt-new'); await page.fill('#f-areason', 'Hearing check'); await page.fill('#f-atime', '11:15'); await go('appt-save'); await page.locator('#view .row', { hasText: 'Hearing check' }).first().click();
+    const [ad] = await Promise.all([page.waitForEvent('download'), go('appt-ics')]); const aics = fs.readFileSync(await ad.path(), 'utf8'); ok(aics.includes('SUMMARY:Hearing check') && /DTSTART:\d{8}T111500/.test(aics) && aics.includes('TRIGGER:-PT60M'), aics);
+    await go('appt-delete'); await page.click('#confirm-yes');
+    // look ahead: age on any date, and when he reaches the next ones
+    await go('aview:ahead'); const d100 = new Date(new Date(dob + 'T12:00').getTime() + 100 * 864e5); await page.fill('#f-ageon', ymd(d100)); await page.locator('#f-ageon').dispatchEvent('change');
+    eq(await text('#ageon-res'), '14 weeks and 2 days'); await go('age-pick:5'); ok((await text('#when-res')).startsWith('1 year: '), await text('#when-res')); ok(await page.locator('#cal-up .row').count() >= 3, 'coming up');
+    await go('aview:cal'); await noOverflow('calendar'); await shot('29-calendar');
+    await go('aview:list'); await page.locator('#cal-fam-up .row').click(); await go('fam-delete'); await page.click('#confirm-yes'); await go('aview:cal'); await go('nav:home'); // leave the log as the later steps expect
+  });
+  await step('calendar (1.20): monthly birthday photo beside last month’s, Home reminder on the day, kept as a journal entry', async () => {
+    const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dob = (await stored()).baby.dob, m1 = new Date(dob + 'T12:00'); m1.setMonth(m1.getMonth() + 1);
+    const toDay = async d => { for (let i = 0; i < 4 && !(await page.locator('[data-action="aday:' + ymd(d) + '"]').count()); i++) await go('amonth:-1'); await go('aday:' + ymd(d)); };
+    await go('nav:more'); await go('sub:appts'); await toDay(m1); ok((await text('#cal-mark')).includes('1 month old'), await text('#cal-mark'));
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), go('mphoto-add:1')]); await fc.setFiles(path.join(ROOT, 'icon-512.png'));
+    await page.waitForSelector('#cal-mark img'); const mp = (await stored()).events.find(e => e.mp === 1); eq(mp.type, 'moment'); ok(mp.id.startsWith('vcard_'), 'its own document in the shared store'); ok(mp.photo.length < 200000);
+    await go('nav:more'); await go('journal-open'); eq(await page.locator('#journal img.mthumb').count(), 1, 'on the journal');
+    // Home reminder: pretend today is the 2-month birthday
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('babycentre.v1')), b = new Date(); b.setMonth(b.getMonth() - 2); d.data.baby.dob = b.getFullYear() + '-' + String(b.getMonth() + 1).padStart(2, '0') + '-' + String(b.getDate()).padStart(2, '0'); localStorage.setItem('babycentre.v1', JSON.stringify(d)); window.__dob = 1; });
+    await page.reload(); await go('nav:home'); await page.waitForSelector('#mphoto-banner'); ok((await text('#mphoto-banner')).includes('2 months old today'), await text('#mphoto-banner'));
+    await page.evaluate(d => { const x = JSON.parse(localStorage.getItem('babycentre.v1')); x.data.baby.dob = d; localStorage.setItem('babycentre.v1', JSON.stringify(x)); }, dob); await page.reload();
+    await go('nav:more'); await go('sub:appts'); await toDay(m1); await page.click('#cal-mark [data-action^="mphoto-del:"]'); await page.click('#confirm-yes'); eq(await page.locator('#cal-mark img').count(), 0); await go('nav:home');
   });
   await step('timeline filter groups one activity by day with daily totals; tiles jump to their records', async () => {
     eq(await rows(), 7); await act('filter:diaper'); eq(await rows(), 1); ok(/^Today · /.test(await text('#tl-when')) && /^1 change/.test(await text('#tl-sum')), await text('#tl-sum'));
