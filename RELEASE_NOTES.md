@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.20.3 · 18 December 2026
+
+- **Calendar weeks run Monday to Sunday.** Monday is the first day and Sunday the last. The week column follows: his week of life counts from the Monday-to-Sunday week he was born in (week 0, so the week of 28 September is week 1), and the calendar week numbers are the standard ones (week 1 holds the year's first Thursday).
+- **No "Given" key.** Doses already given no longer get a dot or a key on the month; they are still listed, in green, when you open the day.
+
 ## 1.20.2 · 18 December 2026
 
 - **Fixed: task colours overlapping.** Since 1.20.0 the colour choices in Add task and Edit task were squeezed into one thin row on top of each other. They are full-size circles again.

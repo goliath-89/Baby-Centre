@@ -349,17 +349,17 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     eq(await page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events.filter(e => e.type === 'task' || e.type === 'tlog').length), 0, 'tasks and their history removed');
     await noOverflow('tasks'); await go('nav:home'); eq(await page.locator('#task-card').count(), 0);
   });
-  await step('calendar (1.20): Sunday first, week column (his age, or calendar weeks), today circled, age on hover, each day in full, family dates, phone calendar files, look ahead', async () => {
+  await step('calendar (1.20): Monday first, week column (his age, or calendar weeks), today circled, age on hover, each day in full, family dates, phone calendar files, look ahead', async () => {
     const go = async a => page.click(`[data-action="${a}"]`), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const st0 = await stored(), dob = st0.baby.dob, name = st0.baby.name, today = new Date(), ydst = new Date(Date.now() - 864e5);
-    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Calendar'); eq((await page.locator('#appt-cal .dow').allInnerTexts()).join(''), 'WkSMTWTFS', 'Sunday first, with the week column');
+    await go('nav:more'); await go('sub:appts'); eq(await text('#top h1'), 'Calendar'); eq((await page.locator('#appt-cal .dow').allInnerTexts()).join(''), 'WkMTWTFSS', 'Monday first, Sunday last, with the week column'); eq(await page.locator('#appt-cal .calleg').innerText().then(t => /Given/.test(t)), false, 'no Given key'); eq(await page.locator('#appt-cal .k-vaxok').count(), 0);
     const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(dob + 'T00:00')) / 864e5), want = name + ' is ' + (Math.floor(days / 7) ? Math.floor(days / 7) + ' weeks' + (days % 7 ? ' and ' + (days % 7) + ' day' + (days % 7 === 1 ? '' : 's') : '') : days + ' days');
     eq(await text('#cal-agecard b'), want); eq(await page.locator('#appt-cal .cd.today').getAttribute('data-age'), ymd(today), 'today circled');
     await go('aday:' + ymd(new Date(Date.now() - 864e5))); ok((await page.locator('#appt-cal .cd.today .cn').evaluate(e => getComputedStyle(e).boxShadow)).includes('inset'), 'today has a ring when another day is picked'); await go('aday:' + ymd(today));
     await page.locator('#appt-cal .cd.today').hover(); eq(await text('#cal-tip'), want, 'hover a day'); ok((await text('#cal-read')).includes(want));
-    const wk = await page.locator('#appt-cal .cwk').allInnerTexts(), b0 = new Date(dob + 'T12:00'), sunB = new Date(b0.getFullYear(), b0.getMonth(), b0.getDate() - b0.getDay()), sunT = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+    const wk = await page.locator('#appt-cal .cwk').allInnerTexts(), b0 = new Date(dob + 'T12:00'), sunB = new Date(b0.getFullYear(), b0.getMonth(), b0.getDate() - (b0.getDay() + 6) % 7), sunT = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7);
     const rowT = await page.locator('#appt-cal .cd.today').evaluate(e => { let p = e; while (p && !p.classList.contains('cwk')) p = p.previousElementSibling; return p.textContent; });
-    eq(rowT, String(Math.round((sunT - sunB) / 864e5 / 7)), 'week of life: the birth week is 0, each Sunday starts the next (' + wk.join(',') + ')');
+    eq(rowT, String(Math.round((sunT - sunB) / 864e5 / 7)), 'week of life: the birth week is 0, each Monday starts the next (' + wk.join(',') + ')');
     await page.locator('#appt-cal .cwk').nth(1).hover(); ok(/ – /.test(await text('#cal-tip')), 'a week shows its age range: ' + await text('#cal-tip'));
     await go('cal-wk:cal'); const cw = await page.locator('#appt-cal .cwk').allInnerTexts(); ok(cw.every(x => +x >= 1 && +x <= 53), cw.join(',')); eq((await stored()).settings.calWk, 'cal');
     await page.reload(); await go('nav:more'); await go('sub:appts'); eq((await page.locator('#appt-cal .cwk').allInnerTexts()).join(), cw.join(), 'kept after reload'); await go('cal-wk:age');

@@ -2,6 +2,12 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.20.3] - 2026-12-18
+
+### Changed
+- Calendar grid Monday first, Sunday last. `C.lifeWeek` counts Monday weeks from the week of birth; `C.calWeek` is ISO 8601; new `C.monOf`.
+- Removed the "Given" legend item and the green given-dose dot (`k-vaxok`); given doses stay in the day's list.
+
 ## [1.20.2] - 2026-12-18
 
 ### Fixed

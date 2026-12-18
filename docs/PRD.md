@@ -166,9 +166,9 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 More → Calendar (was Appointments). Everything above for appointments still applies; the page grows into one place for what is planned, what happened, and how old he is on any day.
 - **Three views:** Month, Agenda (upcoming and past, as the old List) and Look ahead.
 - **Age card** at the top: "Zavian is 15 weeks and 1 day · Today · 3 months old · day 106".
-- **Month grid:** Sunday is the first day. A week column at the left shows his **week of life** by default (the Sunday-to-Saturday week he was born in is week 0, each Sunday after starts the next; v1.20.1), with a switch to the **calendar week number** (Sunday weeks; week 1 holds 1 January); the choice is kept per phone. Today is circled; the selected day is filled; monthly birthdays and age milestones (100 days, each month, half-year, first birthday) have a pink ring.
+- **Month grid:** Monday is the first day and Sunday the last (v1.20.3; Sunday first in 1.20.0–1.20.2). A week column at the left shows his **week of life** by default (the Monday-to-Sunday week he was born in is week 0, each Monday after starts the next), with a switch to the **calendar week number** (ISO 8601: week 1 holds the year's first Thursday); the choice is kept per phone. Today is circled; the selected day is filled; monthly birthdays and age milestones (100 days, each month, half-year, first birthday) have a pink ring.
 - **Hover, focus or press** a day: a floating tip and the line under the grid read "Zavian is 16 weeks and 1 day". On a week number: his age at the start and end of that week. Days before birth say so.
-- **Dots per day:** appointment, family date, vaccine (due in red, given in green), milestone (journal entry or development tracker tick), task.
+- **Dots per day:** appointment, family date, vaccine due (red), milestone (journal entry or development tracker tick), task. Doses given have no dot (v1.20.3); they are listed on the day.
 - **The selected day** lists, in order:
   - appointments (as before) and family dates;
   - vaccines due that day (from the KKM schedule, with Record) and doses given that day (green);

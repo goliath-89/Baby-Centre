@@ -383,7 +383,7 @@ test('calendar (1.20): age on a day, Sunday week numbers, age milestones, develo
   assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 9, 2))), 'Zavian was born'); assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 9, 5))), 'Zavian is 3 days');
   assert.equal(C.ageWords('Zavian', C.ageOn(dob, at(2026, 8, 30))), 'Before Zavian was born'); assert.equal(C.ageWords('Z', C.ageOn(dob, at(2026, 9, 9))), 'Z is 1 week');
   assert.equal(C.ageOn('2026-01-31', at(2026, 2, 28)).m, 1, 'end of a short month counts');
-  assert.equal(C.calWeek(at(2026, 12, 17)), 51); assert.equal(C.calWeek(at(2026, 12, 27)), 1, 'the week holding 1 January is week 1'); assert.equal(C.calWeek(at(2026, 1, 3)), 1); assert.equal(C.calWeek(at(2026, 1, 4)), 2);
+  assert.equal(C.calWeek(at(2026, 12, 17)), 51); assert.equal(C.calWeek(at(2026, 12, 28)), 53, 'ISO: 2026 has 53 weeks'); assert.equal(C.calWeek(at(2027, 1, 3)), 53); assert.equal(C.calWeek(at(2027, 1, 4)), 1); assert.equal(C.calWeek(at(2025, 12, 29)), 1, 'the week with the first Thursday'); assert.equal(C.calWeek(at(2026, 1, 4)), 1); assert.equal(C.calWeek(at(2026, 1, 5)), 2);
   const mk = C.ageMarks(dob, at(2026, 12, 1), at(2027, 9, 30)).map(x => new Date(x.t).getDate() + '/' + (new Date(x.t).getMonth() + 1) + ' ' + x.label);
   assert.deepEqual(mk.slice(0, 3), ['2/12 3 months old', '11/12 100 days old', '2/1 4 months old']); assert.ok(mk.includes('2/3 Half-year · 6 months old') && mk.includes('2/9 First birthday'));
   assert.equal(C.ageMarks(dob, at(2026, 9, 1), at(2026, 10, 3))[0].label, '1 month old');
@@ -393,8 +393,8 @@ test('calendar (1.20): age on a day, Sunday week numbers, age milestones, develo
   assert.ok(ics.includes('DTSTART;VALUE=DATE:20261224') && ics.includes('DTEND;VALUE=DATE:20261227'), 'all-day, end date inclusive'); assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
 });
 
-test('calendar (1.20.1): week of life counts Sunday weeks from the week of birth (week 0)', () => {
-  const at = (m, d) => new Date(2026, m - 1, d, 15).getTime(), dob = '2026-09-22'; // a Tuesday: its week runs Sunday 20 to Saturday 26 September
-  assert.equal(C.lifeWeek(dob, at(9, 20)), 0); assert.equal(C.lifeWeek(dob, at(9, 26)), 0); assert.equal(C.lifeWeek(dob, at(9, 27)), 1); assert.equal(C.lifeWeek(dob, at(10, 3)), 1);
-  assert.equal(C.lifeWeek(dob, at(10, 4)), 2); assert.equal(C.lifeWeek(dob, at(9, 19)), -1); assert.equal(C.lifeWeek(dob, at(12, 18)), 12);
+test('calendar (1.20.3): week of life counts Monday weeks from the week of birth (week 0)', () => {
+  const at = (m, d) => new Date(2026, m - 1, d, 15).getTime(), dob = '2026-09-22'; // a Tuesday: its week runs Monday 21 to Sunday 27 September
+  assert.equal(C.lifeWeek(dob, at(9, 21)), 0); assert.equal(C.lifeWeek(dob, at(9, 27)), 0); assert.equal(C.lifeWeek(dob, at(9, 28)), 1); assert.equal(C.lifeWeek(dob, at(10, 4)), 1);
+  assert.equal(C.lifeWeek(dob, at(10, 5)), 2); assert.equal(C.lifeWeek(dob, at(9, 20)), -1); assert.equal(C.lifeWeek(dob, at(12, 18)), 12);
 });
