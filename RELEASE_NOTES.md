@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.20.2 · 18 December 2026
+
+- **Fixed: task colours overlapping.** Since 1.20.0 the colour choices in Add task and Edit task were squeezed into one thin row on top of each other. They are full-size circles again.
+- **Fixed: vaccination dots.** Since 1.20.0 the dots on the Vaccinations page showed red instead of green. They are green again; red is kept for doses due on the Calendar.
+
 ## 1.20.1 · 18 December 2026
 
 - **Calendar week numbers count from his birth week.** The week (Sunday to Saturday) he was born in is week 0, and each Sunday after starts the next week, so the week after his birth week is week 1. Before, a row showed his completed weeks on its Sunday, which made the week after his birth week show 0 as well. Hovering a day still shows his exact age.

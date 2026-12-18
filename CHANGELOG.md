@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.20.2] - 2026-12-18
+
+### Fixed
+- CSS clashes from 1.20.0: the Calendar's `.cdots` (renamed `.caldots`) shrank the task colour picker (`.cdots`) to 6 px; the Calendar's `.dot.vax` (renamed `.dot.vaxdue`) turned the Vaccinations page's dots red. A new e2e step checks both.
+
 ## [1.20.1] - 2026-12-18
 
 ### Fixed

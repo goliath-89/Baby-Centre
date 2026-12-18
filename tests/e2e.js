@@ -401,6 +401,13 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.evaluate(d => { const x = JSON.parse(localStorage.getItem('babycentre.v1')); x.data.baby.dob = d; localStorage.setItem('babycentre.v1', JSON.stringify(x)); }, dob); await page.reload();
     await go('nav:more'); await go('sub:appts'); await toDay(m1); await page.click('#cal-mark [data-action^="mphoto-del:"]'); await page.click('#confirm-yes'); eq(await page.locator('#cal-mark img').count(), 0); await go('nav:home');
   });
+  await step('styles (1.20.2): Calendar styles do not leak into other pages: task colours are full-size, vaccination dots stay green', async () => {
+    await act('nav:more'); await page.click('#top .back').catch(() => {}); await page.click('[data-action="sub:tasks"]'); await page.click('[data-action="task-new"]');
+    const r = await page.evaluate(() => { const bs = [...document.querySelectorAll('.cdots .cdot')].map(e => e.getBoundingClientRect()); let ov = 0; for (let i = 1; i < bs.length; i++) if (bs[i].left < bs[i - 1].right - 1 && Math.abs(bs[i].top - bs[i - 1].top) < 2) ov++; const row = document.querySelector('.cdots'), nx = row.parentElement.nextElementSibling; return { n: bs.length, h: Math.round(bs[0].height), ov, rowH: Math.round(row.getBoundingClientRect().height), gap: nx ? Math.round(nx.getBoundingClientRect().top - Math.max.apply(null, bs.map(x => x.bottom))) : 0 }; });
+    eq(r.n, 10); eq(r.h, 30, 'colour buttons 30px'); eq(r.ov, 0, 'no colour overlaps another'); ok(r.rowH >= 30, 'the row holds its buttons: ' + r.rowH + 'px'); ok(r.gap >= 0, 'nothing spills onto the next field: ' + r.gap + 'px'); await act('sheet-close');
+    await page.click('#top .back'); await page.click('[data-action="sub:vax"]'); const bg = await page.locator('.dot.vax').first().evaluate(e => getComputedStyle(e).backgroundColor), mile = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--mile-bg)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+    eq(bg, mile, 'vaccination dots keep their green'); await act('nav:home');
+  });
   await step('timeline filter groups one activity by day with daily totals; tiles jump to their records', async () => {
     eq(await rows(), 7); await act('filter:diaper'); eq(await rows(), 1); ok(/^Today · /.test(await text('#tl-when')) && /^1 change/.test(await text('#tl-sum')), await text('#tl-sum'));
     await act('filter:feed'); eq(await rows(), 4); ok(/\d feeds? · /.test(await text('#tl-sum')) && /150 ml/.test(await text('#tl')) && /1 solids/.test(await text('#tl')), await text('#tl-sum'));
