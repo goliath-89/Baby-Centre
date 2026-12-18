@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.20.1 · 18 December 2026
+
+- **Calendar week numbers count from his birth week.** The week (Sunday to Saturday) he was born in is week 0, and each Sunday after starts the next week, so the week after his birth week is week 1. Before, a row showed his completed weeks on its Sunday, which made the week after his birth week show 0 as well. Hovering a day still shows his exact age.
+
 ## 1.20.0 · 17 December 2026
 
 - **Appointments is now Calendar** (More → Calendar). Appointments work as before, with more around them.

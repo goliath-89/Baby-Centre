@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.20.1] - 2026-12-18
+
+### Fixed
+- Calendar week column (his age): `C.lifeWeek` counts Sunday weeks from the week of birth (week 0); it was completed weeks of age on each row's Sunday, so the week after birth also read 0.
+
 ## [1.20.0] - 2026-12-17
 
 ### Added

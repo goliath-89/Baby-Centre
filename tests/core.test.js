@@ -392,3 +392,9 @@ test('calendar (1.20): age on a day, Sunday week numbers, age milestones, develo
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n')); assert.ok(ics.includes('DTSTART:20261222T093000') && ics.includes('SUMMARY:Check-up\\, 3 months') && ics.includes('LOCATION:Klinik\\; Bangsar') && ics.includes('TRIGGER:-PT60M'));
   assert.ok(ics.includes('DTSTART;VALUE=DATE:20261224') && ics.includes('DTEND;VALUE=DATE:20261227'), 'all-day, end date inclusive'); assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
 });
+
+test('calendar (1.20.1): week of life counts Sunday weeks from the week of birth (week 0)', () => {
+  const at = (m, d) => new Date(2026, m - 1, d, 15).getTime(), dob = '2026-09-22'; // a Tuesday: its week runs Sunday 20 to Saturday 26 September
+  assert.equal(C.lifeWeek(dob, at(9, 20)), 0); assert.equal(C.lifeWeek(dob, at(9, 26)), 0); assert.equal(C.lifeWeek(dob, at(9, 27)), 1); assert.equal(C.lifeWeek(dob, at(10, 3)), 1);
+  assert.equal(C.lifeWeek(dob, at(10, 4)), 2); assert.equal(C.lifeWeek(dob, at(9, 19)), -1); assert.equal(C.lifeWeek(dob, at(12, 18)), 12);
+});
