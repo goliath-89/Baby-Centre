@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.20.4 · 18 December 2026
+
+- **Clearer Calendar dots.** Four colours that are easy to tell apart: appointments blue, tasks orange, vaccines due red, milestones green.
+- **No "Family" key.** Family dates no longer get a dot on the month; they are still listed when you open the day, and in Agenda.
+
 ## 1.20.3 · 18 December 2026
 
 - **Calendar weeks run Monday to Sunday.** Monday is the first day and Sunday the last. The week column follows: his week of life counts from the Monday-to-Sunday week he was born in (week 0, so the week of 28 September is week 1), and the calendar week numbers are the standard ones (week 1 holds the year's first Thursday).

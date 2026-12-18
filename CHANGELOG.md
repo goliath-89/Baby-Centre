@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.20.4] - 2026-12-18
+
+### Changed
+- Calendar dots: tasks `--feed-c` (orange, was teal), milestones `--mile` (green, was pink); appointments stay blue, vaccines due red. Removed the Family legend item and the family-date dot.
+
 ## [1.20.3] - 2026-12-18
 
 ### Changed
