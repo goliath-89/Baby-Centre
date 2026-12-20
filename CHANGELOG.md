@@ -2,7 +2,15 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
-## [1.20.4] - 2026-12-18
+## [1.21.0] - 2026-12-20
+
+### Added
+- Milestone photos: up to 2 per milestone (`MS_PICS`), each its own `vcard` record with `of` = the milestone id and id `vcard_ms_…` (its own document in the hosted store; older versions keep it as a card photo). The milestone form stages photos (`#mpic-file`, multiple) and saves them with the milestone in one change; confirmed edits list "Photos: n added, m removed"; deleting a milestone deletes its photos.
+- Milestones page: square photo carousel `#ms-photos` / `#pcar` (scroll-snap, arrow buttons); full-screen viewer `#pview` (scroll-snap pages, ‹ › buttons, arrow keys, Escape, "Open milestone"). Journal rows show the first photo.
+- `cards()` and search leave milestone photos out of Vaccinations.
+- Tests: an e2e step, an Excel round-trip unit test, a hosted two-phone step and a mixed-version step.
+
+ - 2026-12-18
 
 ### Changed
 - Calendar dots: tasks `--feed-c` (orange, was teal), milestones `--mile` (green, was pink); appointments stay blue, vaccines due red. Removed the Family legend item and the family-date dot.

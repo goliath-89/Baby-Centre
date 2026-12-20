@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.21.0 · 20 December 2026
+
+- **Milestone photos.** Add up to 2 photos to any milestone; you can pick both at once. In the milestone form, tap a photo's ✕ to take it off.
+- **Photos on the Milestones page.** A row of square photos at the top, newest milestone first; swipe through them or use the arrows.
+- **Full view.** Tap a photo to see it full screen with the milestone's name, date and his age then. Swipe, or use the arrows, to move to the other photos; "Open milestone" takes you to it. Monthly birthday photos appear here too.
+- Deleting a milestone deletes its photos. Phones still on an older version keep the photos safely; until they reload, they list them among the vaccination card photos.
+
 ## 1.20.4 · 18 December 2026
 
 - **Clearer Calendar dots.** Four colours that are easy to tell apart: appointments blue, tasks orange, vaccines due red, milestones green.

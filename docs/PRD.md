@@ -137,6 +137,7 @@ Sources: Wasz-Höckert et al. 1968; Porter, Miller & Marshall 1986; Zeskind & Le
 - Wording is original; content follows CDC and Pathways.org checklists.
 
 ### 5.6a Milestone journal (v1.6)
+- v1.21: each milestone can hold up to 2 photos (pick both at once). They show in a square carousel at the top of Milestones (newest first, swipe or arrows) and open in a full-screen viewer that pages left and right through all milestone photos, names the milestone, date and age, and opens the milestone. Each photo is its own record, in its own document in the shared store; deleting the milestone deletes them. Monthly birthday photos are included.
 - v1.18.2: its own page under More (also linked from Milestones).
 - Section at the top of the Milestones tab, above the development checklist.
 - Add: title (one of 30 suggestions, or free text up to 80 characters), date (between birth and today) and optional notes (up to 1,000 characters).

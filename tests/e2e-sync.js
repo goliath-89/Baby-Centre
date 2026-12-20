@@ -293,6 +293,15 @@ wb.save(sys.argv[2])`, xlsx, edited]);
     await CB.page.click('[data-action="aview:list"]'); await CB.until(() => document.querySelector('#cal-fam-up').textContent.includes('No family dates'), null, 4000);
     await CA.go('home'); await CB.go('home');
   });
+  await step('hosted page (1.21): two milestone photos reach the other phone, each in its own document', async () => {
+    await CA.page.click('[data-action="nav:milestones"]'); await CA.page.click('#ms-photos [data-action="moment-new"]'); await CA.page.fill('#f-mtitle', 'First laugh');
+    const [fc] = await Promise.all([CA.page.waitForEvent('filechooser'), CA.page.click('[data-action="mpic-add"]')]); await fc.setFiles([require('path').join(__dirname, '..', 'icon-512.png'), require('path').join(__dirname, '..', 'icon-180.png')]);
+    await CA.page.waitForFunction(() => document.querySelectorAll('#m-pics img').length === 2); await CA.page.click('[data-action="moment-save"]');
+    await CB.page.click('[data-action="nav:milestones"]'); await CB.until(() => document.querySelectorAll('#pcar .pc').length === 2, null, 6000);
+    const pd = Object.keys(mock.docs).filter(k => /^p_vcard_ms_/.test(k)); eq(pd.length, 2, Object.keys(mock.docs).join()); ok(pd.every(k => JSON.stringify(mock.docs[k]).length < 262144));
+    await CB.page.locator('#pcar .pc').first().click(); await CB.page.click('#pv-open'); await CB.page.click('[data-action="moment-delete"]'); await CB.page.click('#confirm-yes');
+    await CA.until(() => !document.querySelector('#pcar .pc'), null, 4000); await CA.go('home'); await CB.go('home');
+  });
   await step('hosted page: a tick records the Claude account; the other phone shows their first name, your own phone shows You; nobody is asked for a name', async () => {
     const hhmm = x => { const d = new Date(x); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, ymd = x => { const d = new Date(x); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     await CA.page.click('[data-action="nav:more"]'); await CA.page.click('[data-action="sub:tasks"]'); await CA.page.click('[data-action="task-new"]'); await CA.page.click('[data-action="tpick:1"]');

@@ -265,3 +265,10 @@ test('calendar (1.20): family dates and monthly photos survive an Excel round tr
   const f2 = r.next.events.find(e => e.id === 'fam1'), m2 = r.next.events.find(e => e.id === 'vcard_mp1');
   assert.equal(f2.kind, 'fam'); assert.equal(f2.cat, 'travel'); assert.equal(f2.until, '2026-11-20'); assert.equal(m2.photo, pic, 'photo kept');
 });
+
+test('milestone photos (1.21): kept by an Excel round trip and synced as their own records', async () => {
+  const a = phone(), b = phone(), pic = 'data:image/jpeg;base64,' + 'B'.repeat(3000);
+  edit(a, 1000, s => { s.events.push({ id: 'm1', type: 'moment', title: 'First laugh', note: '', start: iso(NOW - 2 * 24 * H) }, { id: 'vcard_mx1', type: 'vcard', of: 'm1', start: iso(NOW - 2 * 24 * H), photo: pic, note: '' }); });
+  sync(a, b); assert.equal(b.events.find(e => e.id === 'vcard_mx1').of, 'm1');
+  const r = C.fromSheets(await C.xlsxRead(C.xlsxWrite(C.toSheets(a))), a, NOW); assert.deepEqual(r.errors, []); const p = r.next.events.find(e => e.id === 'vcard_mx1'); assert.equal(p.photo, pic); assert.equal(p.of, 'm1');
+});

@@ -71,6 +71,12 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const ev = await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events); const fam = ev.find(e => e.reason === 'Grandma visits'), mp = ev.find(e => e.mp === 1);
     ok(fam && fam.kind === 'fam' && fam.allDay, 'still a family date'); ok(mp && mp.photo && mp.photo.length > 1000, 'photo kept'); ok(Object.keys(mock.docs).some(k => /^p_vcard_mp/.test(k)), 'photo in its own document');
   });
+  await step('milestone photos (1.21): the old phone keeps them intact while it logs', async () => {
+    const n0 = await N.count(); await N.page.click('[data-action="nav:milestones"]'); const c0 = await N.page.locator('#pcar .pc').count(); await N.page.click('#ms-photos [data-action="moment-new"]'); await N.page.fill('#f-mtitle', 'First laugh');
+    const [fc] = await Promise.all([N.page.waitForEvent('filechooser'), N.page.click('[data-action="mpic-add"]')]); await fc.setFiles([path.join(__dirname, '..', 'icon-512.png'), path.join(__dirname, '..', 'icon-180.png')]); await N.page.waitForFunction(() => document.querySelectorAll('#m-pics img').length === 2); await N.page.click('[data-action="moment-save"]');
+    await same(n0 + 3, 10000); await O.go('home'); await O.act('diaper-open'); await O.act('diaper:wet'); await same(n0 + 4);
+    await N.page.reload(); await N.page.click('[data-action="nav:milestones"]'); eq(await N.page.locator('#pcar .pc').count(), c0 + 2, 'both photos still there'); ok((await N.page.evaluate(() => JSON.parse(localStorage.getItem('babycentre.v1')).data.events.filter(e => e.type === 'vcard' && e.of).length)) === 2);
+  });
   eq(errors.length, 0, 'console errors: ' + errors.join(' | ')); console.log(errors.length ? '  FAIL console errors: ' + errors.join(' | ') : '  ok  no console errors on either phone');
   console.log('\n' + passed + ' passed, ' + fails.length + ' failed'); await browser.close(); mock.server.close(); process.exit(fails.length || errors.length ? 1 : 0);
 })();

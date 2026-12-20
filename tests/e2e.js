@@ -402,6 +402,26 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await page.evaluate(d => { const x = JSON.parse(localStorage.getItem('babycentre.v1')); x.data.baby.dob = d; localStorage.setItem('babycentre.v1', JSON.stringify(x)); }, dob); await page.reload();
     await go('nav:more'); await go('sub:appts'); await toDay(m1); await page.click('#cal-mark [data-action^="mphoto-del:"]'); await page.click('#confirm-yes'); eq(await page.locator('#cal-mark img').count(), 0); await go('nav:home');
   });
+  await step('milestone photos (1.21): up to 2 per milestone, chosen 2 at a time; square carousel on Milestones; full-screen viewer swipes across all photos and opens the milestone', async () => {
+    const go = async a => page.click(`[data-action="${a}"]`), img = path.join(ROOT, 'icon-512.png'), img2 = path.join(ROOT, 'icon-180.png');
+    const cards0 = (await stored()).events.filter(e => e.type === 'vcard' && !e.of).length;
+    await go('nav:milestones'); ok((await text('#ms-photos')).includes('Add up to 2 photos'), 'empty state');
+    await page.click('#ms-photos [data-action="moment-new"]'); await page.fill('#f-mtitle', 'First laugh');
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), go('mpic-add')]); await fc.setFiles([img, img2, img]); await page.waitForFunction(() => document.querySelectorAll('#m-pics img').length === 2);
+    ok((await text('#snack')).includes('Up to 2 photos'), 'a third photo is refused'); eq(await page.inputValue('#f-mtitle'), 'First laugh', 'typed title kept'); eq(await page.locator('[data-action="mpic-add"]').count(), 0, 'no room for a third');
+    await go('moment-save'); const ps = (await stored()).events.filter(e => e.type === 'vcard' && e.of); eq(ps.length, 2); ok(ps.every(e => e.id.startsWith('vcard_ms_') && e.photo.length < 200000), 'each photo in its own document');
+    await page.click('#ms-photos [data-action="moment-new"]'); await page.fill('#f-mtitle', 'Rolled over'); const [fc2] = await Promise.all([page.waitForEvent('filechooser'), go('mpic-add')]); await fc2.setFiles([img2]); await page.waitForSelector('#m-pics img'); await go('moment-save');
+    eq(await page.locator('#pcar .pc').count(), 3); const sq = await page.locator('#pcar .pc img').first().evaluate(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }); eq(sq, '132x132', 'square previews');
+    await page.locator('#pcar .pc').first().click(); await page.waitForSelector('#pview:not([hidden])'); eq(await text('#pv-n'), '1 of 3');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500); eq(await text('#pv-n'), '2 of 3'); await page.click('#pv-next'); await page.waitForTimeout(500); eq(await text('#pv-n'), '3 of 3'); ok(await page.locator('#pv-next').isDisabled(), 'last photo');
+    const t3 = await text('#pv-t'); await page.locator('#pv-track').evaluate(e => { e.scrollLeft = 0; }); await page.waitForTimeout(300); eq(await text('#pv-n'), '1 of 3', 'swipe back');
+    await page.click('#pv-open'); eq(await page.locator('#pview').isHidden(), true); eq(await text('.sheet h3'), 'Edit milestone'); ok(t3.length > 0);
+    await go('mpic-del:0'); await go('moment-save'); ok((await text('#confirm-lines')).includes('Photos: 1 removed')); await page.click('#confirm-yes'); eq(await page.locator('#pcar .pc').count(), 2);
+    await go('nav:more'); await go('journal-open'); ok(await page.locator('#journal img.mthumb').count() >= 2, 'journal shows a photo for each');
+    await go('nav:more'); await go('sub:vax'); await go('vtab:card'); eq(await page.locator('#vax-cards img').count(), cards0, 'not among vaccination card photos'); await go('vtab:sched'); await page.click('#top .back');
+    for (const t of ['First laugh', 'Rolled over']) { await go('journal-open'); await page.locator('#journal .row', { hasText: t }).click(); await go('moment-delete'); await page.click('#confirm-yes'); await page.click('#top .back').catch(() => {}); }
+    eq((await stored()).events.filter(e => e.type === 'vcard' && e.of).length, 0, 'deleting a milestone deletes its photos'); await noOverflow('milestones'); await go('nav:home');
+  });
   await step('styles (1.20.2): Calendar styles do not leak into other pages: task colours are full-size, vaccination dots stay green', async () => {
     await act('nav:more'); await page.click('#top .back').catch(() => {}); await page.click('[data-action="sub:tasks"]'); await page.click('[data-action="task-new"]');
     const r = await page.evaluate(() => { const bs = [...document.querySelectorAll('.cdots .cdot')].map(e => e.getBoundingClientRect()); let ov = 0; for (let i = 1; i < bs.length; i++) if (bs[i].left < bs[i - 1].right - 1 && Math.abs(bs[i].top - bs[i - 1].top) < 2) ov++; const row = document.querySelector('.cdots'), nx = row.parentElement.nextElementSibling; return { n: bs.length, h: Math.round(bs[0].height), ov, rowH: Math.round(row.getBoundingClientRect().height), gap: nx ? Math.round(nx.getBoundingClientRect().top - Math.max.apply(null, bs.map(x => x.bottom))) : 0 }; });
