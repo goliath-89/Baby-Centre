@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.21.2 · 23 December 2026
+
+- **Age beside the name.** On Home the age now sits on the same line as his name, in smaller text. On narrow phones it drops just under the name.
+
 ## 1.21.1 · 23 December 2026
 
 - **Age at the top reads in weeks, then months.** Under his name it now shows, for example, "13 weeks 2 days (3 months)" instead of "3 months old".

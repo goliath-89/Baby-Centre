@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.21.2] - 2026-12-23
+
+### Changed
+- Home header: the age (`#top-age`, 12px) sits beside the name inside `.who .nm` (wraps under it when there is no room); other pages keep "Name · age" at the right, now 13px.
+
 ## [1.21.1] - 2026-12-23
 
 ### Changed
