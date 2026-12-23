@@ -30,7 +30,7 @@ Multiple babies, more than one shared log per install, accounts and sign-in, end
 ## 5. Features
 
 ### 5.1 Home
-- Header: baby name and age.
+- Header: baby name and age, as weeks and days with months in brackets, e.g. "13 weeks 2 days (3 months)" (v1.21.1).
 - Live timers for a running feed or sleep, with Switch / Done / Woke up.
 - Status tiles (v1.18): four square tiles in a 2 × 2 grid. Last feed (last side, next breast side, predicted next feed and usual gap), Sleep (awake or asleep time, next nap window), Nappy (time since, count today), Tummy time (today against the aim for the age, Start/Stop). A tile whose timer is running takes its colour and an outline.
 - Burp offer (v1.18): after any milk feed ends, or while a feed is paused, a full-width card asks "Time upright to burp?" with Start burp, Fell asleep (starts sleep; hidden while asleep or paused) and Skip (this feed, this phone).

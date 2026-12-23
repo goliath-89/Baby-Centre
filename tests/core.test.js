@@ -398,3 +398,12 @@ test('calendar (1.20.3): week of life counts Monday weeks from the week of birth
   assert.equal(C.lifeWeek(dob, at(9, 21)), 0); assert.equal(C.lifeWeek(dob, at(9, 27)), 0); assert.equal(C.lifeWeek(dob, at(9, 28)), 1); assert.equal(C.lifeWeek(dob, at(10, 4)), 1);
   assert.equal(C.lifeWeek(dob, at(10, 5)), 2); assert.equal(C.lifeWeek(dob, at(9, 20)), -1); assert.equal(C.lifeWeek(dob, at(12, 18)), 12);
 });
+
+test('header age (1.21.1): weeks and days, then months in brackets, no "old"', () => {
+  const dob = '2026-09-02', at = (m, d, y) => new Date(y || 2026, m - 1, d, 15).getTime();
+  assert.equal(C.ageShortLabel(dob, at(12, 4)), '13 weeks 2 days (3 months)');
+  assert.equal(C.ageShortLabel(dob, at(12, 2)), '13 weeks (3 months)');
+  assert.equal(C.ageShortLabel(dob, at(9, 20)), '2 weeks 4 days');
+  assert.equal(C.ageShortLabel(dob, at(9, 3)), '1 day'); assert.equal(C.ageShortLabel(dob, at(9, 2)), 'Born today');
+  assert.equal(C.ageShortLabel(dob, at(10, 2)), '4 weeks 2 days (1 month)'); assert.equal(C.ageShortLabel(dob, at(9, 15, 2028)), '24 months', 'from 2 years, the app\'s usual age words');
+});

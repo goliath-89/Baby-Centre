@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.21.1] - 2026-12-23
+
+### Changed
+- Header age: `C.ageShortLabel` gives weeks and days with whole months in brackets ("13 weeks 2 days (3 months)"), no "old"; from 2 years it falls back to the usual age words. Other places keep `ageLabel`.
+
 ## [1.21.0] - 2026-12-20
 
 ### Added

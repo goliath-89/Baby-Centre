@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.21.1 · 23 December 2026
+
+- **Age at the top reads in weeks, then months.** Under his name it now shows, for example, "13 weeks 2 days (3 months)" instead of "3 months old".
+
 ## 1.21.0 · 20 December 2026
 
 - **Milestone photos.** Add up to 2 photos to any milestone; you can pick both at once. In the milestone form, tap a photo's ✕ to take it off.
