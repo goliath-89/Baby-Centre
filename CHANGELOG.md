@@ -2,6 +2,12 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [Unreleased]
+
+### Added
+- Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
+- Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
+
 ## [1.21.4] - 2026-12-25
 
 ### Changed

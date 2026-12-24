@@ -4,8 +4,10 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
+import { startNotify } from './notify.js';
 
 if (Capacitor.isNativePlatform()) {
+  if (Capacitor.getPlatform() === 'android') startNotify();
   const base64 = blob => new Promise((ok, no) => {
     const r = new FileReader();
     r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob);

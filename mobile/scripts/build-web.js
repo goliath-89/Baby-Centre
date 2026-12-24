@@ -11,6 +11,10 @@ once("link = /^https?:$/.test(location.protocol) ? location.origin", "link = fal
 once('Open this link on your phone and tap Join:', "In the app, go to More → Share with partner → I have an invite, and paste this code:");
 // The files ship inside the app, so the offline cache is not needed and could serve an old version after an update.
 once("if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))", 'if (false)');
+// Notifications (src/notify.js, Android): told after every redraw and every change made on this phone; adds its own settings.
+once("' : '<span class=\"ic\">' + icon(n) + '</span>') + '<span>' + lab + '</span></button>';\n    }).join('') + '</div>';\n", "' : '<span class=\"ic\">' + icon(n) + '</span>') + '<span>' + lab + '</span></button>';\n    }).join('') + '</div>';\n    if (window.BCNotify) BCNotify.drawn({ state: state, C: C, forecast: fcData, now: now, sync: Sync.config(), status: Sync.status(), draw: render });\n");
+once('persist(); render(); Sync.mark(dirty);', 'if (window.BCNotify && dirty.length) BCNotify.changed(); persist(); render(); Sync.mark(dirty);');
+once("'<section class=\"sec\" id=\"units\">", "(window.BCNotify ? BCNotify.settings(seg) : '') + '<section class=\"sec\" id=\"units\">");
 fs.rmSync(www, { recursive: true, force: true }); fs.mkdirSync(www, { recursive: true });
 fs.writeFileSync(path.join(www, 'index.html'), html);
 for (const f of ['kkm-immunisation-schedule.webp', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(path.join(root, f), path.join(www, f));
