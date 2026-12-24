@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [Unreleased]
+
+### Added
+- `mobile/`: iOS and Android shells around the web app (Capacitor), with native file saving, share sheet and Android back button. GitHub Actions builds both and opens them on virtual phones. Preview builds only; the hosted app is unchanged.
+
 ## [1.21.3] - 2026-12-24
 
 ### Changed
