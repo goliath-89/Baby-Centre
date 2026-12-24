@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { api: [34, 36] }
+      matrix: { include: [{ api: 34, image: '34' }, { api: 36, image: '36.1' }] } # 36.1 is where live updates arrived
     timeout-minutes: 30
     defaults: { run: { working-directory: mobile } }
     steps:
@@ -33,6 +33,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
+          system-image-api-level: '${{ matrix.image }}'
           arch: x86_64
           target: google_apis
           working-directory: mobile

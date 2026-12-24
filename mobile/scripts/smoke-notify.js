@@ -22,7 +22,7 @@ async function page() { // talks to the app's web view
   await sleep(5000); js = await page();
   ok(await until(() => log.listeners('testroom/live') === 1, 30), 'the background listener is connected'); ok(await find(/^Partner alerts are on/), 'and says so quietly', all());
   await js(`document.querySelector('[data-action="breast:L"]').click()`); await sleep(1500); await js(`(document.getElementById('confirm-yes')||{click(){}}).click()`);
-  const feed = await find(/^Feeding on the left/); ok(feed && feed.chrono, 'a feed shows as a running timer', all()); ok(feed && /ONGOING/.test(feed.raw), 'that stays in the list', feed && feed.raw.slice(0, 400));
+  const feed = await find(/^Feeding on the left/); ok(feed && feed.chrono, 'a feed shows as a running timer', all()); ok(feed && (/ONGOING/.test(feed.raw) || /flags=0x[0-9a-f]*[2367abef]\b/.test(feed.raw)), 'that stays in the list', feed && feed.raw.slice(0, 400));
   if (sdk >= 36) ok(feed && /PROMOTED/.test(feed.raw), 'as an Android 16 live update', feed && feed.flags + ' ' + feed.raw.slice(0, 500));
   const live = await until(() => log.data['testroom/live'], 15); ok(live && live.timers.length === 1 && live.name === 'Aisha', 'and is announced to the partner');
   await js(`document.querySelector('[data-action="feed-pause"]').click()`); ok(await find(/paused at/), 'pausing shows on the notification', all()); await js(`document.querySelector('[data-action="feed-resume"]').click()`); await sleep(1500);
