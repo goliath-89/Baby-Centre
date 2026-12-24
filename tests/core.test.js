@@ -338,7 +338,7 @@ test('forecast by night: once bedtime sleep starts it is the night; planned feed
   const r = routine(21, 0); r.S(r.at(0, 19, 52), null); const now = r.at(0, 22, 40);
   let f = C.forecast(r.ev, FDOB, now, null); assert.equal(f.night, true); assert.deepEqual(f.feeds.map(clk), [23 * 60 + 35, 3 * 60 + 5]);
   const blk = f.events.find(e => e.k === 'night' && e.now); assert.ok(blk && clk(blk.a) === 19 * 60 + 52, 'the sleep under way is the first stretch');
-  f = C.forecast(r.ev, FDOB, now, { nf: 1, fs: 0 }); assert.deepEqual(f.feeds.map(clk), [65]); assert.equal(f.learned, false); // one feed: midway, 1:05 AM
+  f = C.forecast(r.ev, FDOB, now, { nf: 1, fs: 0 }); assert.deepEqual(f.feeds.map(clk), [50]); assert.equal(f.learned, false); // one feed: midway between the 7:20 PM and 6:15 AM feeds
   f = C.forecast(r.ev, FDOB, now, { nf: 0, fs: 0 }); assert.deepEqual([...f.feeds], []); assert.ok(!f.events.some(e => e.k === 'feed' && e.night));
   f = C.forecast(r.ev, FDOB, now, { nf: 2, fs: 60, day: '2026-12-16' }); assert.deepEqual(f.feeds.map(clk), [35, 205]); assert.equal(f.fs, 60); // 12:35 AM, then 3:25 AM re-spaced
   f = C.forecast(r.ev, FDOB, now, { nf: 2, fs: 60, day: '2026-12-15' }); assert.equal(f.fs, 0, 'a shifted first feed is for that night only');
@@ -406,4 +406,18 @@ test('header age (1.21.1): weeks and days, then months in brackets, no "old"', (
   assert.equal(C.ageShortLabel(dob, at(9, 20)), '2 weeks 4 days');
   assert.equal(C.ageShortLabel(dob, at(9, 3)), '1 day'); assert.equal(C.ageShortLabel(dob, at(9, 2)), 'Born today');
   assert.equal(C.ageShortLabel(dob, at(10, 2)), '4 weeks 2 days (1 month)'); assert.equal(C.ageShortLabel(dob, at(9, 15, 2028)), '24 months', 'from 2 years, the app\'s usual age words');
+});
+
+test('forecast (1.21.4): the first night feed counts from the actual last feed of the evening', () => {
+  // the usual night: last feed 7:20 PM, first night feed 11:35 PM, a gap of 4h 15m
+  const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45)); assert.equal(p.times[0] - p.lf, 255);
+  const night = (h, m, bedH, bedM) => { const x = routine(21, 0); x.Fd(x.at(0, h, m)); x.S(x.at(0, bedH, bedM), null); return x; };
+  let f = C.forecast(night(19, 20, 19, 52).ev, FDOB, r.at(0, 22, 0), null); assert.deepEqual(f.feeds.map(clk), [23 * 60 + 35, 185], 'a usual evening gives the usual times'); assert.equal(f.lastFeedKnown, true);
+  f = C.forecast(night(20, 20, 20, 40).ev, FDOB, r.at(0, 22, 0), null); assert.equal(clk(f.feeds[0]), 35, 'fed an hour later: due an hour later'); assert.equal(clk(f.lastFeed), 20 * 60 + 20); assert.ok(clk(f.feeds[1]) > 185 && f.feeds[1] < f.morn);
+  f = C.forecast(night(18, 20, 19, 52).ev, FDOB, r.at(0, 21, 0), null); assert.equal(clk(f.feeds[0]), 22 * 60 + 35, 'fed an hour earlier: due an hour earlier, whatever the bedtime');
+  f = C.forecast(night(19, 20, 20, 50).ev, FDOB, r.at(0, 22, 0), null); assert.equal(clk(f.feeds[0]), 23 * 60 + 35, 'a later bedtime alone does not move it');
+  const n = routine(21, 0); n.S(n.at(0, 19, 52), n.at(0, 22, 45)); n.Fd(n.at(0, 22, 50)); n.S(n.at(0, 23, 0), null); f = C.forecast(n.ev, FDOB, r.at(0, 23, 10), null); assert.equal(clk(f.lastFeed), 19 * 60 + 20, 'a night feed is not the evening feed');
+  f = C.forecast(night(20, 20, 20, 40).ev, FDOB, r.at(0, 22, 0), { nf: 1, fs: 0 }); assert.equal(clk(f.feeds[0]), 80, 'one feed: midway from the last feed, 8:20 PM to 6:15 AM');
+  const old = { nf: 2, fs: 60, day: '2026-12-16', u: 1 }, cur = { nf: 2, fs: 60, day: '2026-12-16', u: Date.now() + 1e9 };
+  assert.equal(C.forecast(r.ev, FDOB, r.at(0, 14, 45), old).fs, 0, 'a shift set against bedtime is not carried over'); assert.equal(C.forecast(r.ev, FDOB, r.at(0, 14, 45), cur).fs, 60);
 });

@@ -2,7 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
-## [Unreleased]
+## [1.21.4] - 2026-12-25
+
+### Changed
+- Forecast: night feeds are anchored to the evening's actual last milk feed (`fromLastFeed`; pattern gains `lf`), start to start, with later feeds keeping their place before the morning feed. Recommended feeds are spaced from the last feed, not bedtime. The planner shows the gap and the feed it counts from; the 6-hour note uses that gap.
+- First-feed shifts saved before this version are ignored (`FS_SINCE`). No change to stored data or sync.
 
 ### Added
 - `mobile/`: iOS and Android shells around the web app (Capacitor), with native file saving, share sheet and Android back button. GitHub Actions builds both and opens them on virtual phones. Preview builds only; the hosted app is unchanged.

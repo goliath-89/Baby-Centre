@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.21.4 · 25 December 2026
+
+- **Night feeds count from the last feed.** The first night feed is now his usual gap after the evening's last feed, not a fixed clock time measured from bedtime. The card shows both: for example, "about 4:30 AM · 7h 30m after his last feed at 9:00 PM".
+- **One-time reset.** An earlier or later first feed set for tonight before this update goes back to 0, because it was measured from bedtime.
+
 ## 1.21.3 · 24 December 2026
 
 - **Age only on Home.** Other pages no longer show his name and age at the top, so their titles have room and don't get cut off.
