@@ -2,6 +2,11 @@
 
 All notable changes to Baby Centre. Format follows Keep a Changelog; versions follow SemVer.
 
+## [1.21.3] - 2026-12-24
+
+### Changed
+- Header: name and age removed from the right of the header on every page except Home (titles were being truncated). The sync dot stays.
+
 ## [1.21.2] - 2026-12-23
 
 ### Changed

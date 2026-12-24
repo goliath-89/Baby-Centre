@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.21.3 · 24 December 2026
+
+- **Age only on Home.** Other pages no longer show his name and age at the top, so their titles have room and don't get cut off.
+
 ## 1.21.2 · 23 December 2026
 
 - **Age beside the name.** On Home the age now sits on the same line as his name, in smaller text. On narrow phones it drops just under the name.
