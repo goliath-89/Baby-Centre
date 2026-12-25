@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.21.5 · 26 December 2026
+
+- **First night feed can go later.** The + button stopped 2 hours before the morning feed, without saying why. It now goes up to 1 hour before.
+- **Limits are explained.** When − or + can go no further, a line below says why.
+
 ## 1.21.4 · 25 December 2026
 
 - **Night feeds count from the last feed.** The first night feed is now his usual gap after the evening's last feed, not a fixed clock time measured from bedtime. The card shows both: for example, "about 4:30 AM · 7h 30m after his last feed at 9:00 PM".

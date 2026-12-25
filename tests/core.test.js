@@ -351,7 +351,7 @@ test('forecast: a night feed wake stays the night; up for the day turns it to da
 });
 test('forecast: the first night feed moves in 30-minute steps, within safe limits', () => {
   const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45));
-  assert.deepEqual([...C.fsRange(p, 2)], [-90, 150]); assert.equal(C.clampFS(p, 2, 40), 30); assert.equal(C.clampFS(p, 2, 999), 150); assert.equal(C.clampFS(p, 2, -999), -90); assert.equal(C.clampFS(p, 0, 60), 0);
+  assert.deepEqual([...C.fsRange(p, 2)], [-90, 210]); assert.equal(C.clampFS(p, 2, 40), 30); assert.equal(C.clampFS(p, 2, 999), 210); assert.equal(C.clampFS(p, 2, -999), -90); assert.equal(C.clampFS(p, 0, 60), 0);
   assert.ok(C.okPlan({ nf: 2, fs: 30, day: '2026-12-16' })); assert.ok(!C.okPlan({ nf: 2, fs: 15, day: '2026-12-16' })); assert.ok(!C.okPlan({ nf: 5, fs: 0 })); assert.ok(C.okPlan({ nf: null, fs: 0 }));
 });
 test('forecast: rhythm and track record use only the past', () => {
@@ -420,4 +420,13 @@ test('forecast (1.21.4): the first night feed counts from the actual last feed o
   f = C.forecast(night(20, 20, 20, 40).ev, FDOB, r.at(0, 22, 0), { nf: 1, fs: 0 }); assert.equal(clk(f.feeds[0]), 80, 'one feed: midway from the last feed, 8:20 PM to 6:15 AM');
   const old = { nf: 2, fs: 60, day: '2026-12-16', u: 1 }, cur = { nf: 2, fs: 60, day: '2026-12-16', u: Date.now() + 1e9 };
   assert.equal(C.forecast(r.ev, FDOB, r.at(0, 14, 45), old).fs, 0, 'a shift set against bedtime is not carried over'); assert.equal(C.forecast(r.ev, FDOB, r.at(0, 14, 45), cur).fs, 60);
+});
+
+test('forecast (1.21.5): a late last feed still leaves room to move the first night feed later, and it never disappears', () => {
+  const ev = [], at = (d, h, m) => new Date(2026, 11, 16 + d, h, m).getTime(); let n = 0;
+  const S = (a, b) => ev.push({ id: 'z' + n++, type: 'sleep', start: iso(a), end: b ? iso(b) : null }), Fd = a => ev.push({ id: 'z' + n++, type: 'feed', kind: 'bottle', ml: 120, start: iso(a), end: iso(a + 10 * M) });
+  for (let d = -21; d < 0; d++) { Fd(at(d - 1, 21, 0)); S(at(d - 1, 22, 0), at(d, 4, 20)); Fd(at(d, 4, 25)); S(at(d, 4, 50), at(d, 7, 50)); Fd(at(d, 8, 20)); [[11, 0], [14, 0], [17, 0]].forEach(x => Fd(at(d, x[0], x[1]))); }
+  Fd(at(-1, 22, 45)); S(at(-1, 23, 3), null); const now = at(0, 0, 28), u = Date.now() + 1e9;
+  const f = C.forecast(ev, FDOB, now, null); assert.equal(clk(f.feeds[0]), 6 * 60 + 10); assert.equal(f.fsRange[1], 60);
+  for (const fs of [30, 60]) { const g = C.forecast(ev, FDOB, now, { nf: null, fs, day: '2026-12-15', u }); assert.equal(g.fs, fs); assert.equal(clk(g.feeds[0]), 370 + fs); assert.ok(g.events.some(e => e.k === 'feed' && e.night)); }
 });

@@ -60,7 +60,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await act('fc-nf:1'); eq(+(await text('#fc-nf .stp b')), nf0); eq((await stored()).plan.nf, null, 'back to his usual');
     const first0 = await text('#fc-fs small'); await act('fc-fs:1'); eq(await text('#fc-fs .fsv'), '+30m'); ok((await text('#fc-fs small')) !== first0, 'first feed moved');
     const pl = (await stored()).plan; eq(pl.fs, 30); eq(pl.day, await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
-    await act('fc-fs:-1'); eq(await text('#fc-fs .fsv'), '0'); eq((await stored()).plan.fs, 0);
+    await act('fc-fs:-1'); eq(await text('#fc-fs .fsv'), '0'); for (let i = 0; i < 25 && await page.locator('[data-action="fc-fs:1"]:not([disabled])').count(); i++) await act('fc-fs:1'); ok(/latest it can go/.test(await text('#fc-lim')), 'says why + stops'); while (await text('#fc-fs .fsv') !== '0') await act('fc-fs:-1'); eq((await stored()).plan.fs, 0);
     await act('fc-view:night'); eq(await text('#fc .fch b'), 'Night ahead'); ok((await text('#fc .find')).startsWith('Tonight: bedtime about'), await text('#fc .find')); r = await rowsOf(); ok(r[0].includes('Next bedtime') && r.every(timeFirst), r.join(' | '));
     const wakeT = async () => (await page.locator('#fc-rows .t-sun .tm').innerText()).trim(), w0 = await wakeT(); eq(await text('#fc-wk .fsv'), '0');
     await act('fc-wk:1'); eq(await text('#fc-wk .fsv'), '+30m'); ok((await wakeT()) !== w0, 'wake-up moved'); eq((await stored()).plan.wk, 30); ok((await text('#fc-rows .t-sun small')).includes('30m later than usual'));
