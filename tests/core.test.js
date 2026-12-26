@@ -423,6 +423,18 @@ test('forecast (1.22.2): a long evening nap is not the start of the night', () =
   assert.equal(clk(f.lastFeed), 19 * 60 + 40); assert.equal(f.fed.length, 1); const nx = f.events.filter(e => e.k === 'feed' && e.a > f.now)[0]; assert.equal(nx.a, f.feeds[1], 'the first night feed is done, so the second comes next');
 });
 
+test('next feed (1.22.3): the 30-day daytime gap by day, the night forecast from the evening\'s last feed on', () => {
+  const r = routine(21, 0), next = (x, now, plan) => C.nextFeed(x.ev, FDOB, now, C.forecast(x.ev, FDOB, now, plan || null));
+  const now = r.at(0, 14, 45), pf = C.predictFeed(r.ev, FDOB, now), ns = C.nightLog(r.ev, now, 30), t = r.ev.filter(C.isMilk).map(e => C.T(e.start)).sort((a, b) => a - b), day = [];
+  t.forEach((x, i) => { if (i && x > now - 30 * 24 * H && x - t[i - 1] >= 45 * M && !ns.some(n => x > n.bed && x <= n.morn)) day.push(x - t[i - 1]); });
+  assert.equal(pf.basis, 'yours'); assert.equal(pf.gapMs, C.median ? C.median(day) : pf.gapMs, 'night gaps are left out');
+  let n = next(r, now); assert.equal(n.why, 'gap'); assert.equal(n.at, pf.at);
+  const x = routine(21, 0); x.Fd(x.at(0, 19, 20)); x.S(x.at(0, 19, 52), null); n = next(x, r.at(0, 20, 30)); assert.equal(n.why, 'night'); assert.equal(clk(n.at), 23 * 60 + 35); assert.equal(n.gapMs, 255 * M);
+  assert.equal(next(x, r.at(0, 20, 30), { nf: 1, fs: 0 }).why, 'plan'); assert.equal(C.nextFeed(x.ev, FDOB, r.at(0, 20, 30), null).why, 'gap', 'without a forecast, the daytime gap');
+  n = next(x, r.at(0, 23, 50)); assert.equal(clk(n.at), 23 * 60 + 35, 'due now, until 45 minutes late');
+  assert.equal(C.nextFeed([], FDOB, now, null).at, null);
+});
+
 test('forecast (1.21.4): the first night feed counts from the actual last feed of the evening', () => {
   // the usual night: last feed 7:20 PM, first night feed 11:35 PM, a gap of 4h 15m
   const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45)); assert.equal(p.times[0] - p.lf, 255);

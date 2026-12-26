@@ -23,10 +23,9 @@ export function startNotify() {
       return t;
     });
   }
-  // The next feed as the app shows it: by day the usual gap after the last feed, by night the planned night feeds.
+  // The next feed as the app shows it: by day the usual gap after the last feed, from the evening's last feed on the night forecast.
   function nextFeed(a) {
-    const f = a.forecast(a.now), n = f.night && f.events.find(e => e.k === 'feed' && e.a > a.now);
-    return n ? n.a : a.C.predictFeed(a.state.events, a.state.baby.dob, a.now).at || 0;
+    return a.C.nextFeed(a.state.events, a.state.baby.dob, a.now, a.forecast(a.now)).at || 0;
   }
   function publish(a, live) { // the shared log keeps one small record of what is running, for the other phone to listen to
     const c = a.sync, body = JSON.stringify(live);

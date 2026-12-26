@@ -8,6 +8,16 @@ All notable changes to Baby Centre. Format follows Keep a Changelog; versions fo
 - Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
 - Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
 
+## [1.22.3] - 2026-12-27
+
+### Changed
+- `predictFeed` takes the median gap of the last 30 days without the gaps of logged nights (was the last 10 gaps in 4 days, day and night mixed).
+- New `nextFeed`: from the evening's last feed on, the Last feed tile, Insights › Plan ahead and the Android feed reminder follow the night forecast.
+- Parsed timestamps are remembered, which makes the forecast several times faster.
+
+### Removed
+- Forecast notes "Over 6 hours between feeds" and "most babies still feed 1–3 times a night".
+
 ## [1.22.2] - 2026-12-27
 
 ### Fixed

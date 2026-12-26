@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.22.3 · 27 December 2026
+
+- **Next feed knows day from night.** The Last feed tile now uses his usual gap from the last 30 days: the daytime gap by day, and his longer night gap after the evening's last feed. At night it shows the same time as the forecast.
+- **Two alerts removed from the forecast:** the one about over 6 hours between feeds, and the one about how many night feeds are common at his age.
+- **Home is quicker** with a long log.
+
 ## 1.22.2 · 27 December 2026
 
 - **First night feed uses the right last feed.** After a long evening nap, the forecast took the nap as the start of the night and counted from the feed before it. It now counts from the last feed before he goes down for the night.

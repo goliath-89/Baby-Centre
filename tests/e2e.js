@@ -58,6 +58,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const nf0 = +(await text('#fc-nf .stp b')); ok(nf0 >= 1, 'learned night feeds');
     await act('fc-nf:-1'); eq(+(await text('#fc-nf .stp b')), nf0 - 1); eq((await stored()).plan.nf, nf0 - 1);
     await act('fc-nf:1'); eq(+(await text('#fc-nf .stp b')), nf0); eq((await stored()).plan.nf, null, 'back to his usual');
+    ok(!/Over 6 hours|most babies still feed/.test(await text('#fc')), 'no alerts in the forecast (1.22.3)');
     const first0 = await text('#fc-fs small'); await act('fc-fs:1'); eq(await text('#fc-fs .fsv'), '+30m'); ok((await text('#fc-fs small')) !== first0, 'first feed moved');
     const pl = (await stored()).plan; eq(pl.fs, 30); eq(pl.day, await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
     await act('fc-fs:-1'); eq(await text('#fc-fs .fsv'), '0'); for (let i = 0; i < 25 && await page.locator('[data-action="fc-fs:1"]:not([disabled])').count(); i++) await act('fc-fs:1'); ok(/latest it can go/.test(await text('#fc-lim')), 'says why + stops'); while (await text('#fc-fs .fsv') !== '0') await act('fc-fs:-1'); eq((await stored()).plan.fs, 0);
