@@ -8,6 +8,13 @@ All notable changes to Baby Centre. Format follows Keep a Changelog; versions fo
 - Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
 - Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
 
+## [1.22.2] - 2026-12-27
+
+### Fixed
+- An evening sleep of 2 h or more that starts over 2 h before the usual bedtime no longer counts as the start of the night, in tonight's forecast or in the nights it learns from, when a later long sleep follows.
+- Night feeds already logged tonight are taken off the forecast by count.
+- "Night feeds planned" says "Likely" rather than "Usually" once tonight's last feed is known, as the times are then tonight's.
+
 ## [1.22.1] - 2026-12-26
 
 ### Changed

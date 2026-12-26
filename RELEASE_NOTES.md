@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.22.2 · 27 December 2026
+
+- **First night feed uses the right last feed.** After a long evening nap, the forecast took the nap as the start of the night and counted from the feed before it. It now counts from the last feed before he goes down for the night.
+- **No repeat of a night feed already given.** Once a night feed is logged, the forecast moves on to the next one.
+
 ## 1.22.1 · 26 December 2026
 
 - **Pop-up messages stand out more.** They now have a soft tint of the app's indigo, in light and dark mode, instead of blending into the page.

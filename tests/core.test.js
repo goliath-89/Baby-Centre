@@ -408,6 +408,21 @@ test('header age (1.21.1): weeks and days, then months in brackets, no "old"', (
   assert.equal(C.ageShortLabel(dob, at(10, 2)), '4 weeks 2 days (1 month)'); assert.equal(C.ageShortLabel(dob, at(9, 15, 2028)), '24 months', 'from 2 years, the app\'s usual age words');
 });
 
+test('forecast (1.22.2): a long evening nap is not the start of the night', () => {
+  // usual bedtime 7:52 PM; this evening: fed 4:30, slept 4:45-7:20 PM (over 2h), fed 7:40, then down for the night at 8:05 PM
+  const r = routine(21, 0), eve = () => { const x = routine(21, 0); x.Fd(x.at(0, 16, 30)); x.S(x.at(0, 16, 45), x.at(0, 19, 20)); x.Fd(x.at(0, 19, 40)); x.S(x.at(0, 20, 5), null); return x; };
+  let f = C.forecast(eve().ev, FDOB, r.at(0, 21, 0), null); assert.equal(clk(f.lastFeed), 19 * 60 + 40); assert.equal(clk(f.feeds[0]), 23 * 60 + 55, 'the usual 4h 15m later');
+  // a late sleeper (bed 10:30 PM, fed 9:30 PM, night feed 4:30 AM), as in the reported night: nap 6:45-11:12 PM, fed 11:32 PM, asleep 11:52 PM
+  const late = () => { const ev = [], at = (d, h, m) => r.at(d, h, m), S = (a, b) => ev.push({ id: 's' + a, type: 'sleep', start: iso(a), end: b == null ? null : iso(b) }), Fd = t => ev.push({ id: 'f' + t, type: 'feed', kind: 'bottle', ml: 90, start: iso(t), end: iso(t) });
+    for (let d = -15; d < 0; d++) { Fd(at(d, 18, 0)); Fd(at(d, 21, 30)); S(at(d, 22, 30), at(d + 1, 4, 20)); Fd(at(d + 1, 4, 30)); S(at(d + 1, 4, 50), at(d + 1, 7, 50)); Fd(at(d + 1, 8, 20)); S(at(d + 1, 10, 0), at(d + 1, 11, 0)); Fd(at(d + 1, 13, 0)); }
+    Fd(at(0, 18, 30)); S(at(0, 18, 45), at(0, 23, 12)); Fd(at(0, 23, 32)); S(at(0, 23, 52), null); return ev; };
+  f = C.forecast(late(), FDOB, r.at(1, 0, 55), null); assert.equal(clk(f.lastFeed), 23 * 60 + 32, 'not the 6:30 PM feed'); assert.equal(clk(f.feeds[0]), 6 * 60 + 30, 'the usual 7 hours later');
+  // the next day, that evening's nap is not learned as a bedtime, and a feed already given in the night is not forecast again
+  const ev2 = late(); ev2[ev2.length - 1].end = iso(r.at(1, 7, 50)); const n = C.nightLog(ev2, r.at(1, 12, 0), 30), z = n[n.length - 1]; assert.equal(clk(z.bed), 23 * 60 + 52);
+  const g = eve(); g.ev[g.ev.length - 1].end = iso(r.at(0, 23, 10)); g.Fd(r.at(0, 23, 15)); g.S(r.at(0, 23, 35), null); f = C.forecast(g.ev, FDOB, r.at(0, 23, 50), null);
+  assert.equal(clk(f.lastFeed), 19 * 60 + 40); assert.equal(f.fed.length, 1); const nx = f.events.filter(e => e.k === 'feed' && e.a > f.now)[0]; assert.equal(nx.a, f.feeds[1], 'the first night feed is done, so the second comes next');
+});
+
 test('forecast (1.21.4): the first night feed counts from the actual last feed of the evening', () => {
   // the usual night: last feed 7:20 PM, first night feed 11:35 PM, a gap of 4h 15m
   const r = routine(21, 0), p = C.nightPattern(r.ev, FDOB, r.at(0, 14, 45)); assert.equal(p.times[0] - p.lf, 255);
