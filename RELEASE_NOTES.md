@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.22.0 · 26 December 2026
+
+- **New pop-up messages.** A cleaner card with a green tick when something is saved, an amber mark when something could not be done, and a blue one for tips.
+- **You can see the time left.** A slim bar runs down over 4 seconds. Hold a finger or the mouse on the message to pause it.
+- **Swipe it away.** Swipe left or right, or tap ×. Undo now also lasts 4 seconds (it was 6), so hold the message if you need longer.
+
 ## 1.21.5 · 26 December 2026
 
 - **First night feed can go later.** The + button stopped 2 hours before the morning feed, without saying why. It now goes up to 1 hour before.

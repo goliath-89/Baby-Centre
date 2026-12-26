@@ -8,6 +8,13 @@ All notable changes to Baby Centre. Format follows Keep a Changelog; versions fo
 - Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
 - Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
 
+## [1.22.0] - 2026-12-26
+
+### Changed
+- Toast redesigned: raised card, round status badge (`ok`, `warn`, `info`), close button and a countdown bar along the bottom edge. The bar's animation is the timer (`SNACK_MS` = 4000 for every toast; was 3 s, or 6 s with Undo).
+- The countdown pauses on mouse hover, keyboard focus and touch. Swiping sideways dismisses by distance (a third of the width) or speed (0.45 px/ms); otherwise it springs back. Slides are skipped when the phone asks for reduced motion.
+- Messages about things that could not be done no longer look like confirmations.
+
 ## [1.21.5] - 2026-12-26
 
 ### Fixed

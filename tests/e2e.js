@@ -700,6 +700,30 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const [fc] = await Promise.all([p3.waitForEvent('filechooser'), p3.click('[data-action="cry-native"]')]); ok(!fc.isMultiple());
     await fc.setFiles(CRY); await p3.waitForSelector('#cry-top', { timeout: 15000 }); eq(await p3.locator('#cry-top').innerText(), 'Pain or distress');
   });
+  await step('toast (1.22): green tick, 4-second bar that pauses, swipe, flick, spring back, close', async () => {
+    await act('nav:home'); await page.mouse.move(5, 5);
+    const T = page.locator('#snack'), up = () => T.isVisible(), n0 = async () => (await stored()).events.length, bar = () => page.evaluate(() => { const a = document.querySelector('#snack .sbar').getAnimations()[0]; return { t: a.currentTime, d: a.effect.getTiming().duration, s: a.playState, e: a.effect.getTiming().easing }; });
+    const show = async () => { await act('diaper-open'); await act('diaper:wet'); ok(await up(), 'shown'); await page.mouse.move(5, 5); await page.waitForTimeout(260); }, box = () => T.boundingBox();
+    const swipe = async (dx, steps, wait) => { const b = await box(), x = b.x + 90, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= steps; i++) { await page.mouse.move(x + dx * i / steps, y); await page.waitForTimeout(wait); } };
+    let n = await n0(); const t0 = Date.now(); await show(); ok(await T.evaluate(e => e.classList.contains('ok') && !!e.querySelector('.sk svg')), 'tick badge'); let b = await bar(); eq(b.d, 4000); eq(b.e, 'linear'); eq(b.s, 'running');
+    ok(await page.evaluate(() => { const t = document.getElementById('snack').getBoundingClientRect(), r = document.querySelector('#snack .sbar').parentElement.getBoundingClientRect(), s = getComputedStyle(document.querySelector('#snack .sbar')); return s.bottom === '0px' && s.left === '0px' && t.left >= 0 && t.right <= innerWidth && r.width > 0; }), 'bar flush with the bottom edge');
+    await T.waitFor({ state: 'hidden', timeout: 5000 }); ok(Date.now() - t0 > 3500 && Date.now() - t0 < 5200, 'gone after 4 seconds: ' + (Date.now() - t0));
+    await show(); let c = await box(); await page.mouse.move(c.x + 60, c.y + 20); await page.waitForTimeout(80); b = await bar(); eq(b.s, 'paused', 'hover pauses'); await page.waitForTimeout(300); eq((await bar()).t, b.t, 'and holds'); await page.mouse.move(5, 5); await page.waitForTimeout(80); eq((await bar()).s, 'running', 'then goes on from there');
+    await page.keyboard.press('Tab'); await page.evaluate(() => document.querySelector('#snack .su2').focus()); eq((await bar()).s, 'paused', 'keyboard focus pauses'); await page.evaluate(() => document.activeElement.blur()); eq((await bar()).s, 'running');
+    await swipe(40, 8, 40); ok(await T.evaluate(e => +e.style.opacity < 1 && /translateX\(40px\)/.test(e.style.transform)), 'follows the finger and fades'); await page.mouse.up(); await page.waitForTimeout(280); ok(await up(), 'a short slow drag springs back'); eq(await T.evaluate(e => e.style.transform), '');
+    await swipe(200, 10, 20); await page.mouse.up(); await page.waitForTimeout(300); ok(!await up(), 'a long swipe right dismisses');
+    await show(); await swipe(-60, 3, 5); await page.mouse.up(); await page.waitForTimeout(300); ok(!await up(), 'a quick flick left dismisses');
+    await show(); c = await T.locator('.su2').boundingBox(); n = await n0(); await page.mouse.move(c.x + 20, c.y + 15); await page.mouse.down(); await page.mouse.move(c.x - 20, c.y + 15, { steps: 4 }); await page.waitForTimeout(150); await page.mouse.up(); await page.waitForTimeout(300); eq(await n0(), n, 'a drag that starts on Undo does not undo');
+    if (await up()) await page.click('[data-action="snack-close"]'); await page.waitForTimeout(250); ok(!await up(), 'close button');
+    await show(); n = await n0(); await act('undo'); eq(await n0(), n - 1, 'Undo works'); ok(!await up());
+    await page.locator('#view .row[data-action^="edit:"]').first().click(); await page.click('[data-action="save-edit"]'); ok(await T.evaluate(e => e.classList.contains('info')), 'a tip is not shown as a success'); await noOverflow('toast');
+  });
+  await step('toast on a touch screen: a swipe dismisses it and the very next tap still counts', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(); await p.goto(URL); const tap = a => p.locator(`[data-action="${a}"]`).first().tap();
+    await tap('diaper-open'); await tap('diaper:wet'); await p.waitForTimeout(300); const cdp = await c.newCDPSession(p), b = await p.locator('#snack').boundingBox(), t = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b.y + 25 }] });
+    await t('touchStart', b.x + 80); for (let i = 1; i <= 6; i++) { await t('touchMove', b.x + 80 + i * 20); await p.waitForTimeout(12); } await t('touchEnd'); await p.waitForTimeout(350);
+    ok(!await p.locator('#snack').isVisible(), 'dismissed'); await p.locator('[data-action="bottle-open"]').first().tap(); await p.waitForTimeout(200); eq(await p.locator('.sheet').count(), 1, 'the next tap opens Bottle'); await c.close();
+  });
   await browser.close(); server.close(); fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`\n${passed} passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
