@@ -8,6 +8,11 @@ All notable changes to Baby Centre. Format follows Keep a Changelog; versions fo
 - Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
 - Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
 
+## [1.22.1] - 2026-12-26
+
+### Changed
+- Toast background and border use an accent tint (`--toast`, `--toast-line`) for each theme, so it no longer blends into cards and the page.
+
 ## [1.22.0] - 2026-12-26
 
 ### Changed

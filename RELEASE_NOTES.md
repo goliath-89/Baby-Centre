@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.22.1 · 26 December 2026
+
+- **Pop-up messages stand out more.** They now have a soft tint of the app's indigo, in light and dark mode, instead of blending into the page.
+
 ## 1.22.0 · 26 December 2026
 
 - **New pop-up messages.** A cleaner card with a green tick when something is saved, an amber mark when something could not be done, and a blue one for tips.
