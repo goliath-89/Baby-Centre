@@ -423,6 +423,18 @@ test('forecast (1.22.2): a long evening nap is not the start of the night', () =
   assert.equal(clk(f.lastFeed), 19 * 60 + 40); assert.equal(f.fed.length, 1); const nx = f.events.filter(e => e.k === 'feed' && e.a > f.now)[0]; assert.equal(nx.a, f.feeds[1], 'the first night feed is done, so the second comes next');
 });
 
+test('public holidays (1.23): shipped list, regions, replacement days, off switch, another country', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'holidays.json'), 'utf8')), inPage = JSON.parse(html.match(/id="holidays">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(inPage.countries.MY, cfg.countries.MY, 'run scripts/stamp-build.js after editing the file');
+  const plain = x => JSON.parse(JSON.stringify(x)), M = plain(C.holidayMap(cfg)), of = r => Object.keys(plain(C.holidayMap(Object.assign({}, cfg, { regions: r }))));
+  assert.equal(of(['KUL']).length, 21); assert.equal(of(['SGR']).length, 21); assert.equal(Object.keys(M).length, 22);
+  assert.deepEqual(M['2027-02-01'], [{ name: 'Federal Territory Day', where: 'Kuala Lumpur only', lieu: false, moon: false }]); assert.equal(M['2027-12-11'][0].where, 'Selangor only'); assert.equal(M['2027-01-22'][0].where, 'Selangor and Kuala Lumpur'); assert.equal(M['2027-08-31'][0].where, 'National');
+  // each replacement day is a weekday that follows a holiday falling on a Sunday
+  cfg.countries.MY.holidays.filter(h => h.lieu).forEach(h => { const d = new Date(h.date + 'T12:00'); assert.ok(d.getDay() > 0 && d.getDay() < 6, h.date); assert.ok(cfg.countries.MY.holidays.some(o => !o.lieu && o.name.startsWith(h.name) && new Date(o.date + 'T12:00').getDay() === 0 && new Date(o.date + 'T12:00') < d), h.name); });
+  assert.deepEqual(plain(C.holidayMap(Object.assign({}, cfg, { enabled: false }))), {}); assert.deepEqual(plain(C.holidayMap(null)), {}); assert.deepEqual(plain(C.holidayMap(Object.assign({}, cfg, { country: 'SG' }))), {});
+  const sg = { enabled: true, country: 'SG', regions: [], countries: { SG: { name: 'Singapore', regions: {}, holidays: [{ date: '2027-08-09', name: 'National Day', where: '*' }] } } }; assert.equal(C.holidayMap(sg)['2027-08-09'][0].name, 'National Day');
+});
+
 test('next feed (1.22.3): the 30-day daytime gap by day, the night forecast from the evening\'s last feed on', () => {
   const r = routine(21, 0), next = (x, now, plan) => C.nextFeed(x.ev, FDOB, now, C.forecast(x.ev, FDOB, now, plan || null));
   const now = r.at(0, 14, 45), pf = C.predictFeed(r.ev, FDOB, now), ns = C.nightLog(r.ev, now, 30), t = r.ev.filter(C.isMilk).map(e => C.T(e.start)).sort((a, b) => a - b), day = [];

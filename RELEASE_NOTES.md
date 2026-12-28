@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.23.0 · 29 December 2026
+
+- **Public holidays in the Calendar.** Malaysia's 2027 national holidays, plus Selangor and Kuala Lumpur, are shaded gold. Tap a day to see the occasion and where it applies. Replacement days are included.
+
 ## 1.22.4 · 28 December 2026
 
 - **Age in months across the Calendar.** Tap a week number and it now shows months as well as weeks, for example "22 weeks – 22 weeks and 6 days (5 months)". The age under each day shows months too.

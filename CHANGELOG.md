@@ -8,6 +8,11 @@ All notable changes to Baby Centre. Format follows Keep a Changelog; versions fo
 - Android app only: notifications. Running timers stay in the list (a live update on Android 16), partner alerts when a timer starts or stops, and a feed reminder from the forecast or a fixed gap. Each has a switch under Settings → Notifications, per phone. The hosted app is unchanged.
 - Partner alerts use one extra small record in the shared Firebase log, `rooms/<room>/live`; the existing database rules cover it.
 
+## [1.23.0] - 2026-12-29
+
+### Added
+- Public holidays in the Calendar, from `config/holidays.json` (on/off, country, regions, dates). `stamp-build.js` checks the file and embeds the active country in the page. See `config/README.md`.
+
 ## [1.22.4] - 2026-12-28
 
 ### Changed

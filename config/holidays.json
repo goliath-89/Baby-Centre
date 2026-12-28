@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "country": "MY",
+  "regions": ["SGR", "KUL"],
+  "countries": {
+    "MY": {
+      "name": "Malaysia",
+      "regions": { "SGR": "Selangor", "KUL": "Kuala Lumpur" },
+      "source": "https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf",
+      "note": "2027 dates taken from several Malaysian calendar sites; not yet compared with the official PDF above, which could not be opened from the build machine.",
+      "holidays": [
+        {"date": "2027-01-01", "name": "New Year's Day", "where": "SGR KUL"},
+        {"date": "2027-01-22", "name": "Thaipusam", "where": "SGR KUL"},
+        {"date": "2027-02-01", "name": "Federal Territory Day", "where": "KUL"},
+        {"date": "2027-02-06", "name": "Chinese New Year", "where": "*"},
+        {"date": "2027-02-07", "name": "Chinese New Year, second day", "where": "*"},
+        {"date": "2027-02-08", "name": "Chinese New Year", "where": "*", "lieu": true},
+        {"date": "2027-02-24", "name": "Nuzul Al-Quran", "where": "SGR KUL"},
+        {"date": "2027-03-10", "name": "Hari Raya Aidilfitri", "where": "*", "moon": true},
+        {"date": "2027-03-11", "name": "Hari Raya Aidilfitri, second day", "where": "*", "moon": true},
+        {"date": "2027-05-01", "name": "Labour Day", "where": "*"},
+        {"date": "2027-05-17", "name": "Hari Raya Haji", "where": "*", "moon": true},
+        {"date": "2027-05-20", "name": "Wesak Day", "where": "*"},
+        {"date": "2027-06-06", "name": "Awal Muharram", "where": "*"},
+        {"date": "2027-06-07", "name": "Agong's Birthday", "where": "*"},
+        {"date": "2027-06-08", "name": "Awal Muharram", "where": "*", "lieu": true},
+        {"date": "2027-08-15", "name": "Prophet Muhammad's Birthday", "where": "*"},
+        {"date": "2027-08-16", "name": "Prophet Muhammad's Birthday", "where": "*", "lieu": true},
+        {"date": "2027-08-31", "name": "National Day", "where": "*"},
+        {"date": "2027-09-16", "name": "Malaysia Day", "where": "*"},
+        {"date": "2027-10-28", "name": "Deepavali", "where": "*"},
+        {"date": "2027-12-11", "name": "Sultan of Selangor's Birthday", "where": "SGR"},
+        {"date": "2027-12-25", "name": "Christmas Day", "where": "*"}
+      ]
+    }
+  }
+}

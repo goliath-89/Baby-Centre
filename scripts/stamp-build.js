@@ -24,8 +24,19 @@ for (const raw of md.split('\n')) {
   para.push(t);
 }
 flush();
+// Public holidays for the Calendar: checked here, so a mistake stops the release instead of reaching a phone
+const hol = JSON.parse(fs.readFileSync(path.join(root, 'config', 'holidays.json'), 'utf8')), bad = m => { throw new Error('config/holidays.json: ' + m); };
+if (typeof hol.enabled !== 'boolean' || !Array.isArray(hol.regions)) bad('"enabled" must be true or false, and "regions" a list');
+if (!hol.countries[hol.country]) bad('no entry for country ' + hol.country);
+for (const r of hol.regions) if (!hol.countries[hol.country].regions[r]) bad('unknown region ' + r + ' for ' + hol.country);
+for (const [cc, c] of Object.entries(hol.countries)) for (const h of c.holidays) {
+  const d = new Date(h.date + 'T00:00Z'); if (!/^\d{4}-\d{2}-\d{2}$/.test(h.date) || isNaN(d) || d.toISOString().slice(0, 10) !== h.date) bad(cc + ': ' + h.date + ' is not a date');
+  if (!h.name || !h.where || (h.where !== '*' && h.where.split(' ').some(r => !c.regions[r]))) bad(cc + ': ' + h.date + ' needs a name and a known "where"');
+}
+const active = { enabled: hol.enabled, country: hol.country, regions: hol.regions, countries: hol.enabled ? { [hol.country]: hol.countries[hol.country] } : {} };
 const built = new Date().toISOString();
 const html = fs.readFileSync(file, 'utf8'), re = /<template id="relnotes"[^>]*>[\s\S]*?<\/template>/;
 if (!re.test(html)) throw new Error('index.html has no <template id="relnotes">');
-fs.writeFileSync(file, html.replace(re, () => '<template id="relnotes" data-built="' + built + '">' + out + '</template>'));
+const reH = /<script type="application\/json" id="holidays">[\s\S]*?<\/script>/; if (!reH.test(html)) throw new Error('index.html has no holidays block');
+fs.writeFileSync(file, html.replace(reH, () => '<script type="application/json" id="holidays">' + JSON.stringify(active).replace(/</g, '\\u003c') + '</script>').replace(re, () => '<template id="relnotes" data-built="' + built + '">' + out + '</template>'));
 console.log('stamped', built, (out.length / 1024).toFixed(1) + ' KB of release notes');

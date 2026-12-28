@@ -357,7 +357,7 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(dob + 'T00:00')) / 864e5), want = name + ' is ' + (Math.floor(days / 7) ? Math.floor(days / 7) + ' weeks' + (days % 7 ? ' and ' + (days % 7) + ' day' + (days % 7 === 1 ? '' : 's') : '') : days + ' days');
     eq(await text('#cal-agecard b'), want); eq(await page.locator('#appt-cal .cd.today').getAttribute('data-age'), ymd(today), 'today circled');
     await go('aday:' + ymd(new Date(Date.now() - 864e5))); ok((await page.locator('#appt-cal .cd.today .cn').evaluate(e => getComputedStyle(e).boxShadow)).includes('inset'), 'today has a ring when another day is picked'); await go('aday:' + ymd(today));
-    await page.locator('#appt-cal .cd.today').hover(); const mo = (await text('#cal-agecard .note')).match(/· (\d+) month/)[1], wantM = want + (+mo ? ' (' + mo + ' month' + (mo === '1' ? '' : 's') + ')' : ''); eq(await text('#cal-tip'), wantM, 'hover a day'); ok((await text('#cal-read')).includes(wantM)); eq(await text('#cal-dayage'), wantM, 'months under the day heading (1.22.4)');
+    await page.locator('#appt-cal .cd.today').hover(); const mo = (await text('#cal-agecard .note')).match(/· (\d+) month/)[1], wantM = want + (+mo ? ' (' + mo + ' month' + (mo === '1' ? '' : 's') + ')' : ''); ok((await text('#cal-tip')).endsWith(wantM), 'hover a day'); ok((await text('#cal-read')).includes(wantM)); eq(await text('#cal-dayage'), wantM, 'months under the day heading (1.22.4)');
     const wk = await page.locator('#appt-cal .cwk').allInnerTexts(), b0 = new Date(dob + 'T12:00'), sunB = new Date(b0.getFullYear(), b0.getMonth(), b0.getDate() - (b0.getDay() + 6) % 7), sunT = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7);
     const rowT = await page.locator('#appt-cal .cd.today').evaluate(e => { let p = e; while (p && !p.classList.contains('cwk')) p = p.previousElementSibling; return p.textContent; });
     eq(rowT, String(Math.round((sunT - sunB) / 864e5 / 7)), 'week of life: the birth week is 0, each Monday starts the next (' + wk.join(',') + ')');
@@ -724,6 +724,16 @@ function ok(v, m) { if (!v) throw new Error(m || 'assertion failed'); }
     await tap('diaper-open'); await tap('diaper:wet'); await p.waitForTimeout(300); const cdp = await c.newCDPSession(p), b = await p.locator('#snack').boundingBox(), t = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b.y + 25 }] });
     await t('touchStart', b.x + 80); for (let i = 1; i <= 6; i++) { await t('touchMove', b.x + 80 + i * 20); await p.waitForTimeout(12); } await t('touchEnd'); await p.waitForTimeout(350);
     ok(!await p.locator('#snack').isVisible(), 'dismissed'); await p.locator('[data-action="bottle-open"]').first().tap(); await p.waitForTimeout(200); eq(await p.locator('.sheet').count(), 1, 'the next tap opens Bottle'); await c.close();
+  });
+  await step('public holidays (1.23): shaded, named on tap, and gone when the module is off', async () => {
+    const run = async off => { const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); await p.clock.setFixedTime(new Date(2027, 1, 3, 10)); 
+      if (off) await p.route(u => !/\.(js|png|svg|webp)/.test(u.href), async r => { const x = await r.fetch(), b = await x.text(); r.fulfill({ response: x, body: b.replace('id="holidays">{"enabled":true', 'id="holidays">{"enabled":false') }); });
+      await p.goto(URL); await p.click('[data-action="nav:more"]'); await p.click('[data-action="sub:appts"]'); return { c, p, t: s => p.locator(s).first().innerText() }; };
+    let { c, p, t } = await run(false); eq(await p.locator('#appt-cal .cd.hol:not(.out)').count(), 5, 'February: 1, 6, 7, 8 and 24'); ok(/Public holiday/.test(await t('.calleg')));
+    ok(await p.locator('#appt-cal .cd.hol').first().evaluate(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'), 'shaded');
+    await p.click('[data-action="aday:2027-02-06"]'); ok(/Chinese New Year/.test(await t('#cal-hol')) && /· National/.test(await t('#cal-hol'))); ok(/Chinese New Year/.test(await t('#cal-read'))); await p.locator('[data-action="aday:2027-02-08"]').hover(); ok(/^Chinese New Year \(replacement day\)/.test(await t('#cal-tip')));
+    await p.click('[data-action="aday:2027-02-01"]'); ok(/Kuala Lumpur only/.test(await t('#cal-hol'))); await p.click('[data-action="aday:2027-02-03"]'); eq(await p.locator('#cal-hol').count(), 0, 'an ordinary day'); await c.close();
+    ({ c, p, t } = await run(true)); eq(await p.locator('#appt-cal .cd.hol').count(), 0, 'off: no shading'); ok(!/Public holiday/.test(await t('.calleg'))); await p.click('[data-action="aday:2027-02-06"]'); eq(await p.locator('#cal-hol').count(), 0); await c.close();
   });
   await browser.close(); server.close(); fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`\n${passed} passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);
