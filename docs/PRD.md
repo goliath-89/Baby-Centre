@@ -170,7 +170,7 @@ More → Calendar (was Appointments). Everything above for appointments still ap
 - **Three views:** Month, Agenda (upcoming and past, as the old List) and Look ahead.
 - **Age card** at the top: "Zavian is 15 weeks and 1 day · Today · 3 months old · day 106".
 - **Month grid:** Monday is the first day and Sunday the last (v1.20.3; Sunday first in 1.20.0–1.20.2). A week column at the left shows his **week of life** by default (the Monday-to-Sunday week he was born in is week 0, each Monday after starts the next), with a switch to the **calendar week number** (ISO 8601: week 1 holds the year's first Thursday); the choice is kept per phone. Today is circled; the selected day is filled; monthly birthdays and age milestones (100 days, each month, half-year, first birthday) have a pink ring.
-- **Hover, focus or press** a day: a floating tip and the line under the grid read "Zavian is 16 weeks and 1 day". On a week number: his age at the start and end of that week. Days before birth say so.
+- **Hover, focus or press** a day: a floating tip and the line under the grid read "Zavian is 16 weeks and 1 day". On a week number: his age at the start and end of that week. Both include whole months in brackets (v1.22.4). Days before birth say so.
 - **Dots per day (v1.20.4):** appointment (blue), task (orange), vaccine due (red), milestone (green: journal entry or development tracker tick). Doses given and family dates have no dot; they are listed on the day.
 - **The selected day** lists, in order:
   - appointments (as before) and family dates;

@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.22.4 · 28 December 2026
+
+- **Age in months across the Calendar.** Tap a week number and it now shows months as well as weeks, for example "22 weeks – 22 weeks and 6 days (5 months)". The age under each day shows months too.
+
 ## 1.22.3 · 27 December 2026
 
 - **Next feed knows day from night.** The Last feed tile now uses his usual gap from the last 30 days: the daytime gap by day, and his longer night gap after the evening's last feed. At night it shows the same time as the forecast.
